@@ -1,8 +1,12 @@
 # Token màu dùng chung cho mọi app (render bởi hypr/scripts/theme-render.py)
+# Mỗi [mục] là một bộ màu chọn được bằng SUPER+T hoặc `theme-mode <tên mục>`, phải đủ mọi token.
+# label: tên hiện trong menu; ghostty_theme: theme cho 16 màu ANSI (`ghostty +list-themes`).
 # Chế độ "wallpaper" thay các token có ghi [matugen] bằng màu Material sinh từ wallpaper;
 # các màu trạng thái (red/orange/yellow/green) giữ nguyên để luôn đọc được nghĩa.
 
 [tokyonight]
+label         = "TokyoNight"
+ghostty_theme = "TokyoNight Night"
 bg      = "#1a1b26"  # [matugen] surface
 bg_dark = "#16161e"  # [matugen] surface_container_lowest
 bg_alt  = "#1f2335"  # [matugen] surface_container_low
@@ -18,3 +22,60 @@ red     = "#f7768e"
 orange  = "#ff9e64"
 yellow  = "#e0af68"
 green   = "#9ece6a"
+
+[catppuccin]
+label         = "Catppuccin"
+ghostty_theme = "Catppuccin Mocha"
+bg      = "#1e1e2e"
+bg_dark = "#181825"
+bg_alt  = "#232334"
+surface = "#313244"
+border  = "#45475a"
+fg      = "#cdd6f4"
+fg_dim  = "#bac2de"
+muted   = "#6c7086"
+accent  = "#cba6f7"
+accent2 = "#f5c2e7"
+cyan    = "#89dceb"
+red     = "#f38ba8"
+orange  = "#fab387"
+yellow  = "#f9e2af"
+green   = "#a6e3a1"
+
+[gruvbox]
+label         = "Gruvbox"
+ghostty_theme = "Gruvbox Dark"
+bg      = "#282828"
+bg_dark = "#1d2021"
+bg_alt  = "#32302f"
+surface = "#3c3836"
+border  = "#504945"
+fg      = "#ebdbb2"
+fg_dim  = "#d5c4a1"
+muted   = "#7c6f64"
+accent  = "#d79921"
+accent2 = "#e78a4e"
+cyan    = "#8ec07c"
+red     = "#fb4934"
+orange  = "#fe8019"
+yellow  = "#fabd2f"
+green   = "#b8bb26"
+
+[rosepine]
+label         = "Rosé Pine"
+ghostty_theme = "Rose Pine"
+bg      = "#191724"
+bg_dark = "#13111e"
+bg_alt  = "#1f1d2e"
+surface = "#26233a"
+border  = "#403d52"
+fg      = "#e0def4"
+fg_dim  = "#908caa"
+muted   = "#6e6a86"
+accent  = "#ebbcba"
+accent2 = "#c4a7e7"
+cyan    = "#9ccfd8"
+red     = "#eb6f92"
+orange  = "#ea9a97"
+yellow  = "#f6c177"
+green   = "#9ccfb0"  # Rosé Pine không có xanh lá; thêm một màu dịu để trạng thái vẫn dễ đọc

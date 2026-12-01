@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Render bảng màu dùng chung ra file màu của từng app.
 
-    theme-render.py tokyonight          # bảng màu cố định trong ~/.config/theme/palettes.toml
+    theme-render.py <tên>               # bộ màu cố định [<tên>] trong ~/.config/theme/palettes.toml
     theme-render.py wallpaper <ảnh>     # token [matugen] lấy từ wallpaper qua `matugen image`
+    theme-render.py list                # các bộ màu: tên, label, accent, accent2, cyan, green (cách nhau bằng tab)
 
 Template: ~/.config/theme/templates/*, placeholder {{token}} / {{token.hex}} (không có #).
 Chỉ ghi file khi nội dung đổi. In ra danh sách file đã đổi (theme-mode dùng để biết cần reload gì).
@@ -102,10 +103,16 @@ def with_dim_tokens(palette):
     return palette
 
 
+def presets():
+    return tomllib.loads((THEME / "palettes.toml").read_text())
+
+
 def load_palette(mode, wallpaper=None):
-    palette = tomllib.loads((THEME / "palettes.toml").read_text())["tokyonight"]
-    if mode == "tokyonight":
-        return with_dim_tokens(palette)
+    if mode != "wallpaper":
+        if mode not in presets():
+            sys.exit(f"Không có bộ màu '{mode}' trong palettes.toml")
+        return with_dim_tokens(presets()[mode])
+    palette = presets()["tokyonight"]  # chế độ wallpaper: nền TokyoNight, rồi thay các token [matugen]
     # --prefer: wallpaper nhiều màu thì lấy màu rực nhất làm accent (không hỏi tương tác)
     # --fallback-color: wallpaper gần như xám (chainsaw-man) thì nghiêng về xanh TokyoNight
     out = subprocess.run(
@@ -180,6 +187,10 @@ def wlogout_icons(palette, changed):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "tokyonight"
+    if mode == "list":
+        for key, p in presets().items():
+            print(key, p["label"], p["accent"], p["accent2"], p["cyan"], p["green"], sep="\t")
+        return
     palette = load_palette(mode, sys.argv[2] if len(sys.argv) > 2 else None)
     changed = []
     for name, targets in OUTPUTS.items():

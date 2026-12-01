@@ -78,6 +78,11 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("nm-applet")
 end)
 
+-- bảng Wi-Fi + Bluetooth (quickshell/), chạy nền; waybar đóng/mở qua IPC
+hl.on("hyprland.start", function()
+    hl.exec_cmd("qs -c net-panel -n")
+end)
+
 -- start the hyprpolkit agent
 hl.on("hyprland.start", function()
     hl.exec_cmd("hyprpolkitagent")
@@ -426,7 +431,8 @@ hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/project-picke
 hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/project-picker.sh ide"))
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("~/.config/hypr/scripts/colorpick.sh"))
 
--- Bảng màu: TokyoNight ↔ theo wallpaper
+-- Bảng màu: SUPER+T chọn từ menu, SUPER+SHIFT+T đổi qua lại bộ màu cố định ↔ theo wallpaper
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme-picker.sh"))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme-mode toggle"))
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -475,6 +481,8 @@ hl.layer_rule({
 hl.layer_rule({ name = "rofi", match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.2, animation = "popin 90%" })
 hl.layer_rule({ name = "notifications", match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.2, animation = "slide right" })
 hl.layer_rule({ name = "logout", match = { namespace = "logout_dialog" }, blur = true, animation = "fade" })
+-- bảng Wi-Fi/Bluetooth tự animate trong QML nên tắt animation của Hyprland
+hl.layer_rule({ name = "net-panel", match = { namespace = "net-panel" }, blur = true, ignore_alpha = 0.2, no_anim = true })
 
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({

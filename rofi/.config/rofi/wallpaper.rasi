@@ -1,13 +1,15 @@
-/* Wallpaper picker theme - TokyoNight Night */
+/* Wallpaper picker theme — màu theo bảng màu hiện tại (shared/colors.rasi do theme-render.py sinh ra) */
+
+@import "shared/colors.rasi"
 
 * {
-    bg-col:       #1a1b26;
-    bg-col-light: #292e42;
-    border-col:   #7aa2f7;
-    selected-col: #292e42;
-    blue:         #7aa2f7;
-    fg-col:       #c0caf5;
-    grey:         #414868;
+    bg-col:       @background;
+    bg-col-light: @background-alt;
+    border-col:   @selected;
+    selected-col: @background-alt;
+    blue:         @selected;
+    fg-col:       @foreground;
+    grey:         @muted;
 
     font: "JetBrainsMono Nerd Font 12";
 }

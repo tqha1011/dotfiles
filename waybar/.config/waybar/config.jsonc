@@ -80,7 +80,8 @@
     "tooltip-format-wifi": "{essid} ({signalStrength}%)",
     "tooltip-format-ethernet": "{ifname}",
     "tooltip-format-disconnected": "Disconnected",
-    "on-click": "ghostty --class=floating.nmtui -e nmtui",
+    "on-click": "qs ipc -c net-panel call panel toggle",
+    "on-click-right": "ghostty --class=floating.nmtui -e nmtui",
   },
 
   "bluetooth": {
@@ -91,7 +92,8 @@
     "tooltip-format": "{controller_alias}\t{controller_address}",
     "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
-    "on-click": "blueman-manager",
+    "on-click": "qs ipc -c net-panel call panel toggle",
+    "on-click-right": "blueman-manager",
   },
 
   "battery": {
@@ -116,10 +118,11 @@
     "calendar": {
       "mode": "month",
       "format": {
-        "months": "<span color='#c0caf5'><b>{}</b></span>",
-        "days": "<span color='#a9b1d6'>{}</span>",
-        "weekdays": "<span color='#565f89'>{}</span>",
-        "today": "<span color='#7aa2f7'><b><u>{}</u></b></span>",
+        // Không ghi mã màu cứng: chữ lấy màu tooltip nên đổi theo bảng màu
+        "months": "<b>{}</b>",
+        "days": "<span alpha='85%'>{}</span>",
+        "weekdays": "<span alpha='50%'>{}</span>",
+        "today": "<b><u>{}</u></b>",
       },
     },
   },
