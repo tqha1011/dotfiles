@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Bluetooth
 
-HudRow {
+GlassRow {
     id: row
 
     property var device
@@ -19,16 +19,16 @@ HudRow {
     failed: error !== ""
     subtitle: {
         if (device.pairing)
-            return "ĐANG GHÉP ĐÔI…";
+            return "Đang ghép đôi…";
         if (device.state === BluetoothDeviceState.Connecting)
-            return "ĐANG NỐI…";
+            return "Đang nối…";
         if (device.state === BluetoothDeviceState.Disconnecting)
-            return "ĐANG NGẮT…";
+            return "Đang ngắt…";
         if (error !== "")
             return error;
-        return device.connected ? "LINKED" : device.paired ? "ĐÃ GHÉP ĐÔI" : "THIẾT BỊ MỚI";
+        return device.connected ? "Đã kết nối" : device.paired ? "Đã ghép đôi" : "Thiết bị mới";
     }
-    trailing: device.batteryAvailable ? "PIN " + Math.round(device.battery * 100) + "%" : ""
+    trailing: device.batteryAvailable ? "Pin " + Math.round(device.battery * 100) + "%" : ""
 
     onClicked: {
         error = "";
@@ -44,7 +44,7 @@ HudRow {
     }
     onMoreClicked: toggleExpanded()
 
-    leading: HudText {
+    leading: Label {
         text: Theme.deviceGlyph(row.device.icon)
         font.family: Theme.iconFont
         font.pixelSize: 17
@@ -55,8 +55,8 @@ HudRow {
         Row {
             spacing: 8
 
-            HudButton {
-                label: row.device.connected ? "NGẮT" : "NỐI"
+            GlassButton {
+                label: row.device.connected ? "Ngắt" : "Nối"
                 tint: Theme.accent2
                 onClicked: {
                     if (row.device.connected)
@@ -67,8 +67,8 @@ HudRow {
                 }
             }
 
-            HudButton {
-                label: "QUÊN THIẾT BỊ"
+            GlassButton {
+                label: "Quên thiết bị"
                 tint: Theme.red
                 onClicked: {
                     row.device.forget();
@@ -86,7 +86,7 @@ HudRow {
         onTriggered: {
             if (row.connectAfterPair && !row.device.paired) {
                 row.connectAfterPair = false;
-                row.error = "GHÉP ĐÔI THẤT BẠI";
+                row.error = "Ghép đôi thất bại";
             }
         }
     }
@@ -109,7 +109,7 @@ HudRow {
 
         function onStateChanged() {
             if (row.lastState === BluetoothDeviceState.Connecting && row.device.state === BluetoothDeviceState.Disconnected)
-                row.error = "KHÔNG NỐI ĐƯỢC";
+                row.error = "Không nối được";
             else if (row.device.connected)
                 row.error = "";
             row.lastState = row.device.state;

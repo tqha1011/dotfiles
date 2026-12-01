@@ -25,35 +25,21 @@ Item {
         id: head
 
         width: parent.width
-        height: row.subtitle !== "" ? 44 : 34
+        height: row.subtitle !== "" ? 46 : 36
 
-        // Nền: dòng đang kết nối có dải xanh mờ dần sang phải
+        // Nền bo tròn: nhuộm xanh khi đang kết nối, sáng lên khi rê chuột
         Rectangle {
             anchors.fill: parent
-            visible: row.active
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
+            anchors.topMargin: 1
+            anchors.bottomMargin: 1
+            radius: 16
+            color: row.active ? Qt.alpha(Theme.green, hover.hovered ? 0.24 : 0.15) : hover.hovered || row.expanded ? Qt.alpha(Theme.fg, 0.09) : "transparent"
+            border.width: 1
+            border.color: row.active ? Qt.alpha(Theme.green, 0.35) : "transparent"
 
-                GradientStop { position: 0; color: Qt.alpha(Theme.green, 0.18) }
-                GradientStop { position: 1; color: "transparent" }
+            Behavior on color {
+                ColorAnimation { duration: 120 }
             }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            color: Qt.alpha(Theme.cyan, 0.09)
-            opacity: hover.hovered ? 1 : 0
-
-            Behavior on opacity {
-                NumberAnimation { duration: 150 }
-            }
-        }
-
-        Rectangle {
-            width: 2
-            height: parent.height
-            color: row.active ? Theme.green : Theme.cyan
-            visible: row.active || hover.hovered || row.expanded
         }
 
         HoverHandler {
@@ -86,18 +72,17 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
 
-            HudText {
+            Label {
                 width: parent.width
                 text: row.title
                 font.pixelSize: 13
             }
 
-            HudText {
+            Label {
                 width: parent.width
                 visible: text !== ""
                 text: row.subtitle
                 font.pixelSize: 10
-                font.letterSpacing: 1
                 color: row.failed ? Theme.red : Theme.dim
             }
         }
@@ -106,11 +91,11 @@ Item {
             id: end
 
             anchors.right: parent.right
-            anchors.rightMargin: 10
+            anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10
 
-            HudText {
+            Label {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: text !== ""
                 text: row.trailing
@@ -119,7 +104,7 @@ Item {
                 font.pixelSize: row.trailingIsIcon ? 14 : 12
             }
 
-            HudText {
+            Label {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: row.hasMore && (hover.hovered || row.expanded)
                 text: Theme.glyph(0xF01D8)

@@ -21,7 +21,10 @@ Singleton {
     readonly property color cyan: tokens.cyan ?? "#7dcfff"
     readonly property color green: tokens.green ?? "#9ece6a"
     readonly property color red: tokens.red ?? "#f7768e"
-    readonly property color glass: Qt.alpha(bgDark, 0.93)
+    readonly property color fill: Qt.alpha(tokens.bg ?? "#1a1b26", 0.78) // nền kính, Hyprland blur phía sau
+    readonly property color edge: Qt.alpha(fg, 0.14)
+    readonly property color shine: Qt.alpha("white", 0.09)
+    readonly property color inner: Qt.alpha(fg, 0.07) // khối lồng trong kính
 
     readonly property string mono: "JetBrainsMono Nerd Font"
     readonly property string iconFont: "JetBrainsMono Nerd Font Propo"
@@ -47,6 +50,7 @@ Singleton {
 
     FileView {
         path: Quickshell.env("HOME") + "/.cache/theme/palette.json"
+        blockLoading: true
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {

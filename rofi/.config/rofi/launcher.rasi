@@ -1,5 +1,5 @@
-/* Launcher (SUPER+R / SUPER+Space) — kính mờ TokyoNight, một cột, dòng đang chọn có vạch accent bên trái
- * (cùng motif với chấm workspace trên waybar). Màu: shared/colors.rasi do theme-render.py sinh ra.
+/* Launcher (SUPER+R / SUPER+Space) — khối kính bo tròn, ô tìm kiếm và dòng đang chọn là viên thuốc
+ * (cùng chất liệu với waybar). Màu: shared/colors.rasi do theme-render.py sinh ra.
  * clipboard.rasi kế thừa file này. */
 
 configuration {
@@ -32,7 +32,7 @@ window {
     transparency:     "real";
     border:           1px;
     border-color:     @hairline;
-    border-radius:    16px;
+    border-radius:    28px;
     background-color: @glass;
 }
 
@@ -45,11 +45,14 @@ mainbox {
 /* ---- Ô tìm kiếm: lớn, im lặng ---- */
 
 inputbar {
-    padding:      18px 22px;
-    spacing:      14px;
-    border:       0px 0px 1px 0px;
-    border-color: @hairline;
-    children:     [ "icon-search", "entry", "prompt" ];
+    margin:           14px 14px 4px 14px;
+    padding:          13px 20px;
+    spacing:          14px;
+    border:           1px;
+    border-color:     @hairline;
+    border-radius:    26px;
+    background-color: @inner;
+    children:         [ "icon-search", "entry", "prompt" ];
 }
 
 icon-search {
@@ -92,28 +95,28 @@ listview {
     dynamic:      true;
     cycle:        true;
     scrollbar:    false;
-    padding:      10px;
-    spacing:      2px;
+    padding:      10px 14px;
+    spacing:      4px;
 }
 
 element {
-    padding:       9px 14px 9px 12px;
+    padding:       9px 16px;
     spacing:       14px;
-    border:        0px 0px 0px 3px;
+    border:        1px;
     border-color:  transparent;
-    border-radius: 10px;
+    border-radius: 22px;
     cursor:        pointer;
 }
 
-/* Điểm nhấn duy nhất: dòng đang chọn — nền surface + vạch accent bên trái */
+/* Điểm nhấn duy nhất: dòng đang chọn — viên thuốc nhuộm accent, viền accent */
 element selected.normal,
 element selected.active {
-    background-color: @background-alt;
+    background-color: @selected-soft;
     border-color:     @selected;
 }
 
 element selected.urgent {
-    background-color: @background-alt;
+    background-color: @selected-soft;
     border-color:     @urgent;
 }
 
@@ -152,12 +155,12 @@ mode-switcher {
 button {
     font:          "Inter 10";
     padding:       6px 12px;
-    border-radius: 8px;
+    border-radius: 16px;
     text-color:    @muted;
     cursor:        pointer;
 }
 
 button selected {
-    background-color: @background-alt;
+    background-color: @inner;
     text-color:       @selected;
 }

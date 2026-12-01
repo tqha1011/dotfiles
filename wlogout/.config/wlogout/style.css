@@ -15,9 +15,10 @@ window {
 button {
   margin: 0;
   min-width: 178px; /* + viền 2px = 180px; lề -L/-R trong bind = (1920 - 5*180 - 4*16) / 2 */
-  border: 1px solid @surface;
-  border-radius: 20px;
-  background-color: alpha(@bg, 0.85);
+  border: 1px solid alpha(@fg, 0.14);
+  border-radius: 40px;
+  background-color: alpha(@bg, 0.72);
+  box-shadow: inset 0 1px alpha(white, 0.09);
   color: @muted;
   font-size: 15px;
   padding: 0 0 28px 0;
@@ -50,8 +51,8 @@ button {
 
 button:focus,
 button:hover {
-  background-color: @surface;
-  border-color: @accent;
+  background-color: alpha(@surface, 0.88);
+  border-color: alpha(@accent, 0.75);
   color: @fg;
   outline-style: none;
 }

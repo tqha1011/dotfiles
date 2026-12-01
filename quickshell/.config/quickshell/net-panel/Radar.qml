@@ -86,7 +86,7 @@ Item {
         Repeater {
             model: radar.devices.slice(0, 6)
 
-            HudText {
+            Label {
                 id: blip
 
                 required property var modelData

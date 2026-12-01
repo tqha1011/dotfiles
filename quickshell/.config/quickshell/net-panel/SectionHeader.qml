@@ -1,6 +1,5 @@
-// "// TÊN" + nút mở công cụ nâng cao + công tắc vuông, gạch đứt bên dưới
+// Tên mục + nút mở công cụ nâng cao + công tắc, vạch ngăn mảnh bên dưới
 import QtQuick
-import QtQuick.Shapes
 
 Item {
     id: header
@@ -11,26 +10,25 @@ Item {
     signal toggled
     signal advanced
 
-    implicitHeight: 32
+    implicitHeight: 36
 
-    HudText {
-        x: 4
-        y: 3
-        text: "// " + header.title
+    Label {
+        x: 10
+        anchors.verticalCenter: toggle.verticalCenter
+        text: header.title
         color: header.tint
-        font.pixelSize: 13
+        font.pixelSize: 14
         font.bold: true
-        font.letterSpacing: 2
     }
 
-    HudText {
+    Label {
         anchors.right: toggle.left
-        anchors.rightMargin: 12
+        anchors.rightMargin: 14
         anchors.verticalCenter: toggle.verticalCenter
         text: Theme.glyph(0xF0493)
         font.family: Theme.iconFont
         font.pixelSize: 15
-        color: gear.containsMouse ? header.tint : Theme.muted
+        color: gear.containsMouse ? header.tint : Theme.dim
 
         MouseArea {
             id: gear
@@ -47,23 +45,29 @@ Item {
         id: toggle
 
         anchors.right: parent.right
-        anchors.rightMargin: 4
-        y: 1
+        anchors.rightMargin: 8
+        y: 2
         width: 44
-        height: 20
-        color: "transparent"
+        height: 22
+        radius: 11
+        color: header.checked ? Qt.alpha(header.tint, 0.85) : Theme.inner
         border.width: 1
-        border.color: header.checked ? header.tint : Theme.muted
+        border.color: header.checked ? header.tint : Theme.edge
+
+        Behavior on color {
+            ColorAnimation { duration: 150 }
+        }
 
         Rectangle {
-            x: header.checked ? 22 : 2
-            y: 2
-            width: 20
+            x: header.checked ? parent.width - width - 3 : 3
+            y: 3
+            width: 16
             height: 16
-            color: header.checked ? header.tint : Theme.muted
+            radius: 8
+            color: header.checked ? Theme.bgDark : Theme.dim
 
             Behavior on x {
-                NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
+                NumberAnimation { duration: 300; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
             }
         }
 
@@ -75,21 +79,11 @@ Item {
         }
     }
 
-    Shape {
+    Rectangle {
         anchors.bottom: parent.bottom
-        width: parent.width
+        x: 8
+        width: parent.width - 16
         height: 1
-
-        ShapePath {
-            strokeColor: Theme.border
-            strokeWidth: 1
-            strokeStyle: ShapePath.DashLine
-            dashPattern: [4, 3]
-            fillColor: "transparent"
-            startX: 0
-            startY: 0.5
-
-            PathLine { x: header.width; y: 0.5 }
-        }
+        color: Theme.edge
     }
 }

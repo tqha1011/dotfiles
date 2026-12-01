@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Networking
 
-HudRow {
+GlassRow {
     id: row
 
     property var network
@@ -26,7 +26,7 @@ HudRow {
     hasMore: network.known || network.connected
     title: network.name
     failed: error !== ""
-    subtitle: error !== "" ? error : network.stateChanging ? "ĐANG XỬ LÝ…" : network.connected ? "LINKED" : network.known ? "ĐÃ LƯU" : ""
+    subtitle: error !== "" ? error : network.stateChanging ? "Đang xử lý…" : network.connected ? "Đã kết nối" : network.known ? "Đã lưu" : ""
     trailing: network.connected ? Math.round(network.signalStrength * 100) + "%" : secured && !network.known ? Theme.glyph(0xF033E) : ""
     trailingIsIcon: !network.connected
 
@@ -54,6 +54,7 @@ HudRow {
                 anchors.bottom: parent.bottom
                 width: 4
                 height: 4 * (index + 1)
+                radius: 2
                 color: index < row.bars ? Theme.cyan : Theme.border
             }
         }
@@ -71,8 +72,8 @@ HudRow {
         Row {
             spacing: 8
 
-            HudButton {
-                label: row.network.connected ? "NGẮT" : "NỐI"
+            GlassButton {
+                label: row.network.connected ? "Ngắt" : "Nối"
                 onClicked: {
                     if (row.network.connected)
                         row.network.disconnect();
@@ -82,9 +83,9 @@ HudRow {
                 }
             }
 
-            HudButton {
+            GlassButton {
                 visible: row.network.known
-                label: "QUÊN MẠNG"
+                label: "Quên mạng"
                 tint: Theme.red
                 onClicked: {
                     row.network.forget();
@@ -104,16 +105,17 @@ HudRow {
             Rectangle {
                 width: parent.width - submit.width - 8
                 height: 30
-                color: Theme.bgDark
+                radius: 15
+                color: Theme.inner
                 border.width: 1
-                border.color: input.activeFocus ? Theme.cyan : Theme.border
+                border.color: input.activeFocus ? Theme.cyan : Theme.edge
 
                 TextInput {
                     id: input
 
                     anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 14
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: TextInput.Password
                     color: Theme.fg
@@ -125,16 +127,16 @@ HudRow {
                     onAccepted: submit.send()
                     Component.onCompleted: forceActiveFocus()
 
-                    HudText {
+                    Label {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: input.text === ""
-                        text: "mật khẩu (≥ 8 ký tự)"
+                        text: "Mật khẩu (≥ 8 ký tự)"
                         color: Theme.muted
                     }
                 }
             }
 
-            HudButton {
+            GlassButton {
                 id: submit
 
                 function send() {
@@ -148,7 +150,7 @@ HudRow {
 
                 anchors.right: parent.right
                 height: 30
-                label: "NỐI"
+                label: "Nối"
                 enabled: input.text.length >= 8
                 onClicked: send()
             }
@@ -161,15 +163,15 @@ HudRow {
         Column {
             spacing: 8
 
-            HudText {
+            Label {
                 width: row.width - 56
                 wrapMode: Text.Wrap
                 color: Theme.dim
                 text: "Mạng này cần cấu hình tài khoản / kiểu bảo mật riêng."
             }
 
-            HudButton {
-                label: "NÂNG CAO"
+            GlassButton {
+                label: "Nâng cao"
                 onClicked: row.advanced()
             }
         }
@@ -180,17 +182,17 @@ HudRow {
 
         function onConnectionFailed(reason) {
             if (reason === ConnectionFailReason.NoSecrets) {
-                row.error = row.sentPassword ? "SAI MẬT KHẨU" : "CẦN MẬT KHẨU";
+                row.error = row.sentPassword ? "Sai mật khẩu" : "Cần mật khẩu";
                 if (row.usesPassword) {
                     row.askPassword = true;
                     row.open();
                 }
             } else if (reason === ConnectionFailReason.WifiAuthTimeout) {
-                row.error = "HẾT GIỜ XÁC THỰC";
+                row.error = "Hết giờ xác thực";
             } else if (reason === ConnectionFailReason.WifiNetworkLost) {
-                row.error = "MẤT SÓNG";
+                row.error = "Mất sóng";
             } else {
-                row.error = "KHÔNG NỐI ĐƯỢC";
+                row.error = "Không nối được";
             }
         }
 

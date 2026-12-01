@@ -7,6 +7,8 @@
     urgent:         {{red}};
     active:         {{yellow}};
     muted:          {{muted}};
-    glass:          {{bg}}d9;   /* nền kính: Hyprland blur phía sau (layer rule rofi) */
-    hairline:       {{surface}};
+    glass:          {{bg}}c2;   /* nền kính: Hyprland blur phía sau (layer rule rofi) */
+    hairline:       {{fg}}24;   /* viền kính */
+    inner:          {{fg}}12;   /* khối lồng trong kính: ô tìm kiếm, nút */
+    selected-soft:  {{accent}}38;
 }

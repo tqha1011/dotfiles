@@ -9,15 +9,14 @@ red=${THEME_RED:-#f7768e}
 greeting() {
     local hour name
     hour=$(date +%-H)
-    name=$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1 | awk '{print $NF}')
-    [ -n "$name" ] || name=$USER
+    name="Hạ" # tên gọi trên màn hình khóa
 
     if [ "$hour" -ge 5 ] && [ "$hour" -lt 12 ]; then
-        echo "Chào buổi sáng, $name"
+        echo "Good morning, $name"
     elif [ "$hour" -ge 12 ] && [ "$hour" -lt 18 ]; then
-        echo "Chào buổi chiều, $name"
+        echo "Good afternoon, $name"
     else
-        echo "Chào buổi tối, $name"
+        echo "Good evening, $name"
     fi
 }
 
@@ -42,7 +41,8 @@ status() {
         break
     done
 
-    ssid=$(nmcli -t -f active,ssid dev wifi 2>/dev/null | sed -n 's/^yes://p' | head -n1)
+    # --rescan no: để mặc định thì nmcli có thể quét lại mạng (vài giây), label khóa màn hiện rất trễ
+    ssid=$(nmcli -t -f active,ssid dev wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | head -n1)
     if [ -n "$ssid" ]; then
         out="$out    󰖩 $ssid"
     else

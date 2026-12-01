@@ -1,18 +1,17 @@
 {
   "layer": "top",
   "reload_style_on_change": true, // tự reload khi style.css / colors.css đổi (thay cho auto-reload.sh cũ)
-  "height": 34,
-  "margin-top": 10,
-  "margin-left": 20,
-  "margin-right": 20,
+  "height": 44, // viên thuốc cao 36 + chỗ cho bóng đổ
+  "margin-top": 8,
+  "margin-left": 16, // + margin 4px của mỗi viên = 20, thẳng mép cửa sổ
+  "margin-right": 16,
   "spacing": 0,
   "modules-left": ["hyprland/workspaces", "hyprland/submap"],
   "modules-center": ["hyprland/window"],
   "modules-right": [
     "cpu",
     "group/audio",
-    "network",
-    "bluetooth",
+    "group/connect",
     "battery",
     "clock",
     "group/group-power",
@@ -42,6 +41,12 @@
       "warning": 70,
       "critical": 90,
     },
+  },
+
+  // Wi-Fi + Bluetooth chung một viên
+  "group/connect": {
+    "orientation": "inherit",
+    "modules": ["network", "bluetooth"],
   },
 
   // Drawer: hover vào icon loa thì slider trượt ra
@@ -80,7 +85,7 @@
     "tooltip-format-wifi": "{essid} ({signalStrength}%)",
     "tooltip-format-ethernet": "{ifname}",
     "tooltip-format-disconnected": "Disconnected",
-    "on-click": "qs ipc -c net-panel call panel toggle",
+    "on-click": "~/.config/hypr/scripts/net-panel.sh",
     "on-click-right": "ghostty --class=floating.nmtui -e nmtui",
   },
 
@@ -92,7 +97,7 @@
     "tooltip-format": "{controller_alias}\t{controller_address}",
     "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
-    "on-click": "qs ipc -c net-panel call panel toggle",
+    "on-click": "~/.config/hypr/scripts/net-panel.sh",
     "on-click-right": "blueman-manager",
   },
 
@@ -159,6 +164,6 @@
   "custom/power": {
     "format": "",
     "tooltip": false,
-    "on-click": "shutdown now",
+    "on-click": "~/.config/hypr/scripts/power-menu.sh", // mở menu, không tắt máy ngay
   },
 }

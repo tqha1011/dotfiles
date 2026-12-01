@@ -34,13 +34,13 @@ Column {
 
     SectionHeader {
         width: parent.width
-        title: "WI-FI"
+        title: "Wi-Fi"
         checked: Networking.wifiEnabled
         onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
         onAdvanced: section.advanced()
     }
 
-    HudText {
+    Label {
         x: 12
         height: 30
         verticalAlignment: Text.AlignVCenter

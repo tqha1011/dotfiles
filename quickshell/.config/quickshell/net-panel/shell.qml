@@ -1,11 +1,13 @@
-// Bảng Wi-Fi + Bluetooth kiểu HUD, thả xuống dưới góc phải waybar.
-//   chạy nền:  qs -c net-panel            (autostart trong hyprland.lua)
-//   đóng/mở:   qs -c net-panel ipc call panel toggle
+// Bảng Wi-Fi + Bluetooth kiểu kính, thả xuống dưới góc phải waybar.
+//   đóng/mở:   ~/.config/hypr/scripts/net-panel.sh
+// Chạy theo yêu cầu: khởi động là mở bảng, đóng xong (và không còn việc dở) thì thoát để trả RAM.
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import Quickshell.Networking
+import Quickshell.Bluetooth
 
 ShellRoot {
     id: root
@@ -14,6 +16,17 @@ ShellRoot {
     property real closedAt: 0
     // Dòng đang mở rộng ("wifi:<ssid>" / "bt:<địa chỉ>"), chỉ một dòng một lúc
     property string expandedKey: ""
+    // Đang ghép đôi / đang nối: chưa được thoát, nếu không thao tác bị hủy giữa chừng
+    readonly property bool busy: Bluetooth.devices.values.some(d => d.pairing || d.state === BluetoothDeviceState.Connecting) || Networking.devices.values.some(device => device.networks.values.some(n => n.stateChanging))
+
+    Component.onCompleted: show()
+
+    // Trễ hơn animation đóng và đủ lâu để lệnh toggle từ cú bấm icon (vừa đóng bảng) còn gặp tiến trình này
+    Timer {
+        interval: 1500
+        running: !root.opened && !root.busy
+        onTriggered: Qt.quit()
+    }
 
     function show() {
         const focused = Hyprland.focusedMonitor?.name;
@@ -64,11 +77,11 @@ ShellRoot {
             right: true
         }
         margins {
-            top: 8
-            right: 20 // khớp margin-right của waybar
+            top: 4
+            right: 8 // + lề 12px trong cửa sổ = 20, thẳng mép viên thuốc cuối của waybar
         }
         exclusiveZone: 0 // nằm dưới vùng waybar đã giữ
-        implicitWidth: 380
+        implicitWidth: 404 // bảng 380 + chỗ cho bóng đổ
         // Cao cố định, chỉ nhận chuột trong phần bảng: tránh đổi kích thước surface mỗi frame animation
         implicitHeight: Math.min(860, (screen?.height ?? 900) - 70)
         mask: Region {
@@ -87,12 +100,14 @@ ShellRoot {
         FocusScope {
             id: panel
 
-            width: parent.width
+            x: 12
+            y: 4
+            width: 380
             height: content.implicitHeight + 32
             focus: true
             transformOrigin: Item.TopRight
             opacity: 0
-            scale: 0.92
+            scale: 0.85
 
             Keys.onEscapePressed: {
                 if (root.expandedKey !== "")
@@ -101,7 +116,7 @@ ShellRoot {
                     root.hide();
             }
 
-            // Nhịp chuyển động chung: vào easeOutQuint 300ms, ra easeInQuart 150ms
+            // Nhịp chuyển động chung: vào nảy nhẹ (OutBack), ra easeInQuart 150ms
             states: State {
                 name: "open"
                 when: root.opened
@@ -113,10 +128,17 @@ ShellRoot {
             transitions: [
                 Transition {
                     to: "open"
-                    NumberAnimation {
-                        properties: "opacity,scale"
-                        duration: 300
-                        easing.type: Easing.OutQuint
+                    ParallelAnimation {
+                        NumberAnimation {
+                            property: "opacity"
+                            duration: 180
+                        }
+                        NumberAnimation {
+                            property: "scale"
+                            duration: 340
+                            easing.type: Easing.OutBack
+                            easing.overshoot: 1.8
+                        }
                     }
                 },
                 Transition {
@@ -129,9 +151,8 @@ ShellRoot {
                 }
             ]
 
-            HudFrame {
+            GlassCard {
                 anchors.fill: parent
-                spinning: window.visible
             }
 
             Column {
@@ -160,9 +181,9 @@ ShellRoot {
                     onAdvanced: root.launch(["blueman-manager"])
                 }
 
-                HudButton {
+                GlassButton {
                     visible: bluetooth.powered
-                    label: bluetooth.scanning ? "DỪNG QUÉT" : "QUÉT BLUETOOTH"
+                    label: bluetooth.scanning ? "Dừng quét" : "Quét Bluetooth"
                     tint: Theme.accent2
                     onClicked: bluetooth.toggleScan()
                 }

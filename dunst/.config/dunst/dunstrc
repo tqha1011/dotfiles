@@ -7,13 +7,13 @@
     follow = mouse
 
     # Kích thước & vị trí: góc trên phải, thẳng hàng mép trên cửa sổ
-    # (waybar 10 + 34 = 44px, cộng gaps_out 20 của Hyprland)
+    # (waybar 8 + 44 = 52px, cộng gaps_out 20 của Hyprland)
     width = (280, 380)
     height = (0, 300)
     origin = top-right
-    offset = (20, 64)
+    offset = (20, 72)
     notification_limit = 5
-    gap_size = 8
+    gap_size = 10
 
     # Thanh tiến trình (volume/brightness gửi kèm hint value)
     progress_bar = true
@@ -23,13 +23,13 @@
     progress_bar_max_width = 380
     progress_bar_corner_radius = 4
 
-    # Khung — bo góc khớp với decoration.rounding của Hyprland
-    corner_radius = 10
-    frame_width = 2
+    # Khung kính: bo tròn nhiều, viền mảnh
+    corner_radius = 22
+    frame_width = 1
     separator_height = 2
     separator_color = frame
-    padding = 12
-    horizontal_padding = 14
+    padding = 14
+    horizontal_padding = 20
     text_icon_padding = 12
 
     # Chữ
@@ -66,21 +66,21 @@
     dmenu = /usr/bin/rofi -dmenu -p dunst -theme ~/.config/rofi/launcher.rasi
 
 [urgency_low]
-    background = "#1a1b26e6"
+    background = "#1a1b26c8"
     foreground = "#a9b1d6"
     frame_color = "#292e42"
     highlight = "#7aa2f7"
     timeout = 4
 
 [urgency_normal]
-    background = "#1a1b26e6"
+    background = "#1a1b26c8"
     foreground = "#c0caf5"
     frame_color = "#7aa2f7"
     highlight = "#7aa2f7"
     timeout = 6
 
 [urgency_critical]
-    background = "#1a1b26e6"
+    background = "#1a1b26c8"
     foreground = "#c0caf5"
     frame_color = "#f7768e"
     highlight = "#f7768e"
@@ -96,7 +96,7 @@
 [osd]
     appname = OSD
     format = "<b>%s</b>"
-    frame_color = "#292e42"
+    frame_color = "#c0caf52e"
     history_ignore = yes
     min_icon_size = 0
     max_icon_size = 0

@@ -59,7 +59,7 @@ Column {
 
     SectionHeader {
         width: parent.width
-        title: "BLUETOOTH"
+        title: "Bluetooth"
         tint: Theme.accent2
         checked: section.powered
         onToggled: section.togglePower()
@@ -72,7 +72,7 @@ Column {
         devices: section.devices.filter(d => !d.paired)
     }
 
-    HudText {
+    Label {
         x: 12
         height: 30
         verticalAlignment: Text.AlignVCenter

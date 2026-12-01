@@ -39,6 +39,8 @@ dotfiles/
 │           ├── lock-info.sh              # Greeting / battery+wifi / weather text for hyprlock
 │           ├── theme-mode                # Palette switch: <preset> | wallpaper (SUPER+SHIFT+T toggles)
 │           ├── theme-picker.sh           # Rofi palette menu (SUPER+T)
+│           ├── net-panel.sh              # Opens/closes the Wi-Fi + Bluetooth panel (starts on demand)
+│           ├── power-menu.sh             # wlogout power menu (SUPER+Escape and the waybar power icon)
 │           ├── theme-render.py           # Renders palette tokens into every app's color file
 │           ├── dropdown-term.sh          # Drop-down ghostty scratchpad (SUPER+`)
 │           ├── project-picker.sh         # Pick a repo under ~/Code: terminal + zellij (SUPER+O) or IDE (SUPER+SHIFT+O)
@@ -51,10 +53,10 @@ dotfiles/
 │       └── config.toml                   # Shell history search (themes/palette.toml is generated)
 │
 ├── quickshell/
-│   └── .config/quickshell/net-panel/     # Wi-Fi + Bluetooth HUD panel (click the waybar icons; QML)
+│   └── .config/quickshell/net-panel/     # Wi-Fi + Bluetooth glass panel (click the waybar icons; QML)
 │       ├── shell.qml                     # Window, open/close animation, `panel toggle` IPC
 │       ├── Wifi*.qml / Bluetooth*.qml    # Sections and rows
-│       ├── Hud*.qml / Radar.qml          # Frame, row, button, scan radar
+│       ├── Glass*.qml / Radar.qml        # Card, row, button, scan radar
 │       └── Theme.qml                     # Colors from ~/.cache/theme/palette.json
 │
 ├── rofi/
@@ -181,7 +183,7 @@ sudo pacman -S --needed \
 | `wireplumber` | Provides `wpctl`, used for volume keybinds |
 | `pavucontrol` | Audio mixer (opened from the waybar pulseaudio module) |
 | `networkmanager` | Provides `nmcli`, used by the network module |
-| `quickshell` | Wi-Fi + Bluetooth panel in `quickshell/` (autostarted, toggled from the waybar icons) |
+| `quickshell` | Wi-Fi + Bluetooth panel in `quickshell/` (started on demand from the waybar icons, quits when closed) |
 | `blueman` + `bluez-utils` | Bluetooth pairing prompts (`blueman-applet`), advanced manager, `bluetoothctl` |
 | `network-manager-applet` + `nm-connection-editor` | Password prompts (`nm-applet`) and advanced connection settings |
 | `imagemagick` | Provides `magick`, used to generate thumbnails in the wallpaper picker script |

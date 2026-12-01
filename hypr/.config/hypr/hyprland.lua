@@ -78,11 +78,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("nm-applet")
 end)
 
--- bảng Wi-Fi + Bluetooth (quickshell/), chạy nền; waybar đóng/mở qua IPC
-hl.on("hyprland.start", function()
-    hl.exec_cmd("qs -c net-panel -n")
-end)
-
 -- start the hyprpolkit agent
 hl.on("hyprland.start", function()
     hl.exec_cmd("hyprpolkitagent")
@@ -173,7 +168,7 @@ hl.config({
         gaps_in          = 5,
         gaps_out         = 20,
 
-        border_size      = 2,
+        border_size      = 1,
 
         col              = {
             active_border   = { colors = theme.active, angle = 45 }, -- accent → accent2 (theme-mode)
@@ -190,29 +185,29 @@ hl.config({
     },
 
     decoration = {
-        rounding         = 10,
+        rounding         = 18,
         rounding_power   = 2,
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
-        inactive_opacity = 1.0,
+        inactive_opacity = 0.96,
 
         shadow           = {
             enabled      = true,
             -- Bóng mềm, rộng, lệch xuống: cửa sổ nổi (pavucontrol, blueman…) có chiều sâu thay vì dán phẳng
-            range        = 18,
+            range        = 30,
             render_power = 3,
-            offset       = { 0, 6 },
-            color        = "rgba(00000059)",
+            offset       = { 0, 10 },
+            color        = "rgba(00000066)",
         },
 
         -- Kính mờ thật cho waybar, rofi, dunst, wlogout (layer rules): đủ mạnh để chữ phía sau không đọc được
         blur             = {
             enabled  = true,
-            size     = 7,
+            size     = 8,
             passes   = 3,
             noise    = 0.02,
-            vibrancy = 0.1696,
+            vibrancy = 0.22,
         },
     },
 
@@ -230,19 +225,23 @@ hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 -- Đóng/biến mất: tăng tốc dần rồi đi hẳn (ngược với easeOutQuint lúc xuất hiện)
 hl.curve("easeInQuart", { type = "bezier", points = { { 0.5, 0 }, { 0.75, 0 } } })
 
+-- Nảy nhẹ khi xuất hiện (vượt đích một chút rồi lùi về)
+hl.curve("bounce", { type = "bezier", points = { { 0.34, 1.4 }, { 0.64, 1 } } })
+
 -- Default springs
+hl.curve("bouncy", { type = "spring", mass = 1, stiffness = 260, dampening = 22 })
 hl.curve("easy", { type = "spring", mass = 1, stiffness = 238.1191, dampening = 24.21279333 })
 
 hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
 hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
 hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "easy", style = "popin 92%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.6, bezier = "easeInQuart", style = "popin 92%" }) -- đối xứng với windowsIn
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "bouncy", style = "popin 85%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.6, bezier = "easeInQuart", style = "popin 85%" }) -- đối xứng với windowsIn
 hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
 hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
 hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
-hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "bounce", style = "fade" })
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "easeInQuart", style = "fade" })
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
@@ -408,7 +407,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = 1 }))
 hl.bind("SUPER + L", hl.dsp.exec_cmd("loginctl lock-session")) -- qua hypridle → không bao giờ chạy 2 hyprlock
 -- 5 thẻ 180px giữa màn hình: lề trái/phải = (1920 - 5*180 - 4*16) / 2
-hl.bind("SUPER + Escape", hl.dsp.exec_cmd("pidof wlogout || wlogout -p layer-shell -b 5 -c 16 -T 440 -B 440 -L 478 -R 478"))
+hl.bind("SUPER + Escape", hl.dsp.exec_cmd("~/.config/hypr/scripts/power-menu.sh"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper-picker-rofi.sh"))
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(menu)) -- "Space + F" cũ bị Hyprland hiểu thành phím F trơn
 
@@ -467,22 +466,22 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Waybar: blur phía sau các island (bỏ qua vùng trong suốt giữa chúng), trượt xuống khi xuất hiện
+-- Waybar: blur phía sau các viên kính (bỏ qua vùng trong suốt và bóng đổ), trượt xuống khi xuất hiện
 hl.layer_rule({
     name         = "waybar",
     match        = { namespace = "waybar" },
 
     blur         = true,
-    ignore_alpha = 0.2,
+    ignore_alpha = 0.25,
     animation    = "slide top",
 })
 
 -- Kính mờ cho rofi, thông báo và menu nguồn (ignore_alpha: không blur vùng trong suốt)
-hl.layer_rule({ name = "rofi", match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.2, animation = "popin 90%" })
+hl.layer_rule({ name = "rofi", match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.2, animation = "popin 85%" })
 hl.layer_rule({ name = "notifications", match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.2, animation = "slide right" })
 hl.layer_rule({ name = "logout", match = { namespace = "logout_dialog" }, blur = true, animation = "fade" })
 -- bảng Wi-Fi/Bluetooth tự animate trong QML nên tắt animation của Hyprland
-hl.layer_rule({ name = "net-panel", match = { namespace = "net-panel" }, blur = true, ignore_alpha = 0.2, no_anim = true })
+hl.layer_rule({ name = "net-panel", match = { namespace = "net-panel" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
