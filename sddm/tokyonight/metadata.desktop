@@ -1,6 +1,6 @@
 [SddmGreeterTheme]
 Name=Tokyo Night
-Description=TokyoNight login screen matching hyprlock (stacked clock, blurred wallpaper)
+Description=Minimal login screen matching hyprlock (large thin clock, darkened wallpaper)
 Author=Tran Quang Ha
 Type=sddm-theme
 Version=1.0

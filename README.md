@@ -73,6 +73,7 @@ dotfiles/
 │       ├── config.jsonc                  # Bar modules layout
 │       ├── style.css                     # Bar styling
 │       └── scripts/
+│           └── ram.sh                    # RAM module: usage + top memory users in the tooltip
 │
 ├── waypaper/
 │   └── .config/waypaper/

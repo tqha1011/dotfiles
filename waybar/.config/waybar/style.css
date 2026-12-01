@@ -23,7 +23,7 @@ window#waybar {
 #workspaces,
 #submap,
 #window,
-#cpu,
+#system,
 #audio,
 #connect,
 #battery,
@@ -39,14 +39,13 @@ window#waybar {
   transition: background-color 120ms ease-out, border-color 120ms ease-out;
 }
 
-#cpu,
 #battery,
 #clock {
   padding: 0 14px;
   font-weight: 600;
 }
 
-#cpu:hover,
+#system:hover,
 #audio:hover,
 #connect:hover,
 #battery:hover,
@@ -123,6 +122,8 @@ window#waybar.empty #window {
 
 /* ---- Mục nằm trong viên gộp (loa, mạng, nguồn) ---- */
 
+#cpu,
+#custom-ram,
 #pulseaudio,
 #network,
 #bluetooth,
@@ -138,6 +139,8 @@ window#waybar.empty #window {
   transition: background-color 120ms ease-out, color 120ms ease-out;
 }
 
+#cpu:hover,
+#custom-ram:hover,
 #pulseaudio:hover,
 #network:hover,
 #bluetooth:hover,
@@ -156,11 +159,13 @@ window#waybar.empty #window {
 /* ---- Trạng thái: màu chỉ xuất hiện khi có điều cần biết ---- */
 
 #cpu.warning,
+#custom-ram.warning,
 #battery.warning:not(.charging) {
   color: @yellow;
 }
 
 #cpu.critical,
+#custom-ram.critical,
 #network.disconnected {
   color: @red;
 }

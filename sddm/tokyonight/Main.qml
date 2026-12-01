@@ -1,5 +1,5 @@
-// SDDM theme — cùng ngôn ngữ với hyprlock: nền blur + phủ TokyoNight, đồng hồ giờ đậm / phút mảnh,
-// ô mật khẩu viền gradient xanh → tím. Test: sddm-greeter-qt6 --test-mode --theme <thư mục này>
+// SDDM theme — cùng bố cục với hyprlock: nền tối + mờ nhẹ, giờ mảnh lớn ở trên,
+// ảnh đại diện + lời chào + ô mật khẩu trong suốt ở dưới. Test: sddm-greeter-qt6 --test-mode --theme <thư mục này>
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Effects
@@ -13,15 +13,13 @@ Rectangle {
 
     readonly property color bg: "#1a1b26"
     readonly property color surface: "#292e42"
-    readonly property color fg: "#c0caf5"
-    readonly property color muted: "#565f89"
-    readonly property color blue: "#7aa2f7"
-    readonly property color purple: "#bb9af7"
+    readonly property color white: "#ffffff"
+    readonly property color soft: Qt.rgba(1, 1, 1, 0.85)
+    readonly property color faint: Qt.rgba(1, 1, 1, 0.6)
     readonly property color red: "#f7768e"
     readonly property color yellow: "#e0af68"
 
     readonly property string display: "Inter Display"
-    readonly property string sans: "Inter"
     readonly property string mono: "JetBrainsMono Nerd Font Propo"
 
     property date now: new Date()
@@ -114,16 +112,15 @@ Rectangle {
         anchors.fill: parent
         source: wallpaper
         blurEnabled: true
+        autoPaddingEnabled: false // để mặc định thì nền bị phóng và lệch tâm
         blur: 1.0
-        blurMax: 64
-        brightness: -0.1
-        saturation: 0.1
+        blurMax: 14
     }
 
     Rectangle {
         anchors.fill: parent
-        color: root.bg
-        opacity: Number(config.dimOpacity) || 0.45
+        color: "black"
+        opacity: Number(config.dimOpacity) || 0.62
     }
 
     Item {
@@ -147,73 +144,39 @@ Rectangle {
             easing.type: Easing.OutQuint
         }
 
-        // ---- Đồng hồ: điểm nhấn duy nhất ----
+        // ---- Đồng hồ ----
+        // Vị trí tính theo tỉ lệ chiều cao, trùng toạ độ trong hyprlock.conf ở 1080p
 
         Text {
-            id: hours
             anchors.horizontalCenter: parent.horizontalCenter
-            y: root.height * 0.205 - height / 2
-            text: Qt.formatTime(root.now, "HH")
-            color: root.fg
+            y: root.height * 0.264 - height / 2
+            text: Qt.formatTime(root.now, "HH:mm")
+            color: root.white
             font.family: root.display
-            font.weight: Font.Black
-            font.pixelSize: root.height * 0.235
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: "#59000000"
-                shadowBlur: 0.6
-            }
-        }
-
-        Text {
-            id: minutes
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: root.height * 0.398 - height / 2
-            text: Qt.formatTime(root.now, "mm")
-            color: root.blue
-            font.family: root.display
-            font.weight: Font.Thin
-            font.pixelSize: root.height * 0.235
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: "#59000000"
-                shadowBlur: 0.6
-            }
+            font.weight: Font.ExtraLight
+            font.pixelSize: root.height * 0.241
         }
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: root.height * 0.532 - height / 2
+            y: root.height * 0.421 - height / 2
             text: {
                 const s = root.now.toLocaleDateString(Qt.locale("vi_VN"), "dddd, dd MMMM")
                 return s.charAt(0).toUpperCase() + s.slice(1)
             }
-            color: root.fg
-            font.family: root.sans
-            font.pixelSize: root.height * 0.025
+            color: root.soft
+            font.family: root.display
+            font.pixelSize: root.height * 0.026
         }
 
         // ---- Người dùng ----
 
         Item {
             id: avatar
-            width: 96
-            height: 96
+            width: root.height * 0.078
+            height: width
             anchors.horizontalCenter: parent.horizontalCenter
-            y: root.height * 0.63 - height / 2
-
-            // viền gradient = vòng tròn gradient phía sau, ảnh tròn nhỏ hơn 4px phía trước
-            Rectangle {
-                anchors.fill: parent
-                radius: width / 2
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: root.blue }
-                    GradientStop { position: 1; color: root.purple }
-                }
-            }
+            y: root.height * 0.741 - height / 2
 
             Rectangle {
                 id: avatarMask
@@ -226,10 +189,10 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: root.firstName.charAt(0).toUpperCase()
-                    color: root.fg
+                    color: root.white
                     font.family: root.display
                     font.weight: Font.DemiBold
-                    font.pixelSize: 40
+                    font.pixelSize: parent.height * 0.45
                 }
             }
 
@@ -249,64 +212,61 @@ Rectangle {
                 maskSource: avatarMask
                 visible: faceSource.status === Image.Ready
             }
+
+            Rectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: "transparent"
+                border.width: 2
+                border.color: Qt.rgba(1, 1, 1, 0.35)
+            }
         }
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: root.height * 0.708 - height / 2
+            y: root.height * 0.808 - height / 2
             text: {
                 const h = root.now.getHours()
-                const part = h >= 5 && h < 12 ? "sáng" : h >= 12 && h < 18 ? "chiều" : "tối"
-                return "Chào buổi " + part + ", " + root.firstName
+                const part = h >= 5 && h < 12 ? "morning" : h >= 12 && h < 18 ? "afternoon" : "evening"
+                return "Good " + part + ", " + (config.displayName || root.firstName)
             }
-            color: root.fg
-            font.family: root.sans
-            font.pixelSize: root.height * 0.019
+            color: root.white
+            font.family: root.display
+            font.pixelSize: root.height * 0.0175
         }
 
-        // ---- Ô mật khẩu: cùng gradient với viền cửa sổ Hyprland ----
+        // ---- Ô mật khẩu: viền chỉ đổi màu khi đang kiểm tra / Caps Lock (vàng) hoặc sai (đỏ) ----
 
         Item {
             id: field
-            width: 300
-            height: 48
+            width: root.height * 0.296
+            height: root.height * 0.05
             x: (parent.width - width) / 2
-            y: root.height * 0.773 - height / 2
-
-            readonly property color from: root.failed ? root.red : root.busy || keyboard.capsLock ? root.yellow : root.blue
-            readonly property color to: root.failed ? root.purple : root.busy || keyboard.capsLock ? "#ff9e64" : root.purple
+            y: root.height * 0.869 - height / 2
 
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: field.from; Behavior on color { ColorAnimation { duration: 300; easing.type: Easing.OutQuint } } }
-                    GradientStop { position: 1; color: field.to; Behavior on color { ColorAnimation { duration: 300; easing.type: Easing.OutQuint } } }
-                }
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 2
-                radius: height / 2
-                color: "#e61a1b26"
+                color: Qt.rgba(1, 1, 1, 0.12)
+                border.width: 1
+                border.color: root.failed ? root.red : root.busy || keyboard.capsLock ? root.yellow : Qt.rgba(1, 1, 1, 0.28)
+                Behavior on border.color { ColorAnimation { duration: 300; easing.type: Easing.OutQuint } }
             }
 
             TextField {
                 id: password
                 anchors.fill: parent
-                anchors.leftMargin: 20
-                anchors.rightMargin: 20
+                anchors.leftMargin: 24
+                anchors.rightMargin: 24
                 focus: true
                 enabled: !root.busy
                 echoMode: TextInput.Password
                 passwordCharacter: "•"
                 horizontalAlignment: TextInput.AlignHCenter
                 verticalAlignment: TextInput.AlignVCenter
-                color: root.fg
+                color: root.white
                 font.family: root.mono
-                font.pixelSize: 15
+                font.pixelSize: 17
                 font.letterSpacing: 4
                 background: Item {}
                 onTextEdited: root.failed = false
@@ -319,10 +279,10 @@ Rectangle {
                 anchors.centerIn: parent
                 visible: password.text.length === 0
                 text: "Nhập mật khẩu"
-                color: root.muted
+                color: root.soft
                 font.family: root.mono
-                font.pixelSize: 14
-                font.letterSpacing: 1
+                font.italic: true
+                font.pixelSize: 16
             }
 
             SequentialAnimation {
@@ -341,7 +301,7 @@ Rectangle {
             anchors.topMargin: 14
             text: root.failed ? "Sai mật khẩu, thử lại" : keyboard.capsLock ? "Caps Lock đang bật" : ""
             color: root.failed ? root.red : root.yellow
-            font.family: root.sans
+            font.family: root.display
             font.pixelSize: 13
         }
 
@@ -353,7 +313,7 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.margins: 40
             text: "󰍹  " + (sessions.currentItem ? sessions.currentItem.sessionName : "")
-            color: sessionArea.containsMouse ? root.fg : root.muted
+            color: sessionArea.containsMouse ? root.white : root.faint
             font.family: root.mono
             font.pixelSize: 14
             Behavior on color { ColorAnimation { duration: 150 } }
@@ -384,7 +344,7 @@ Rectangle {
                     required property var modelData
                     visible: modelData.enabled
                     text: modelData.glyph
-                    color: area.containsMouse ? (modelData.danger ? root.red : root.fg) : root.muted
+                    color: area.containsMouse ? (modelData.danger ? root.red : root.white) : root.faint
                     font.family: root.mono
                     font.pixelSize: 20
                     Behavior on color { ColorAnimation { duration: 150 } }

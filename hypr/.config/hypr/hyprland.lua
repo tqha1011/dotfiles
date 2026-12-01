@@ -514,7 +514,7 @@ hl.window_rule({
 -- Tiện ích hệ thống: nổi, cỡ vừa, giữa màn hình (thay vì chiếm nửa màn hình)
 hl.window_rule({
     name   = "float-utilities",
-    match  = { class = "^(org.pulseaudio.pavucontrol|blueman-manager|nm-connection-editor|floating.nmtui)$" },
+    match  = { class = "^(org.pulseaudio.pavucontrol|blueman-manager|nm-connection-editor|floating.nmtui|floating.btop)$" },
 
     float  = true,
     size   = "900 600",

@@ -9,7 +9,7 @@
   "modules-left": ["hyprland/workspaces", "hyprland/submap"],
   "modules-center": ["hyprland/window"],
   "modules-right": [
-    "cpu",
+    "group/system",
     "group/audio",
     "group/connect",
     "battery",
@@ -41,6 +41,19 @@
       "warning": 70,
       "critical": 90,
     },
+  },
+
+  // CPU + RAM chung một viên
+  "group/system": {
+    "orientation": "inherit",
+    "modules": ["cpu", "custom/ram"],
+  },
+  // Script tự thoát sau mỗi lần chạy; rê chuột xem chương trình nào ăn RAM
+  "custom/ram": {
+    "exec": "~/.config/waybar/scripts/ram.sh",
+    "return-type": "json",
+    "interval": 5,
+    "on-click": "ghostty --class=floating.btop -e btop",
   },
 
   // Wi-Fi + Bluetooth chung một viên
