@@ -145,6 +145,50 @@ gradle :: In stacktrace và log chi tiết khi build lỗi :: gradle build --sta
 gradle :: Tạo gradle wrapper (gradlew) cho project :: gradle wrapper
 gradle :: Tắt các Gradle daemon đang chạy :: gradle --stop
 
+# ── git: trạng thái, commit, sửa commit ──
+git :: Trạng thái gọn kèm branch :: git status -sb
+git :: Xem thay đổi chưa stage / đã stage :: git diff ; git diff --staged
+git :: Stage từng đoạn thay đổi để chọn (patch mode) :: git add -p
+git :: Sửa message commit gần nhất :: git commit --amend
+git :: Thêm file vừa sửa vào commit gần nhất, giữ message :: git commit --amend --no-edit
+git :: Bỏ stage một file (giữ nguyên thay đổi) :: git restore --staged <file>
+git :: Bỏ thay đổi chưa commit của một file :: git restore <file>
+git :: Huỷ commit gần nhất, giữ thay đổi ở working tree :: git reset --soft HEAD~1
+git :: Đưa branch về đúng như remote (mất thay đổi local) :: git fetch && git reset --hard origin/<branch>
+git :: Dọn file chưa theo dõi (xem trước, rồi mới xoá) :: git clean -nd ; git clean -fd
+
+# ── git: log, tìm lỗi, ai sửa gì ──
+git :: Log gọn dạng đồ thị :: git log --oneline --graph --decorate --all
+git :: Lịch sử một file, kèm diff :: git log -p --follow -- <file>
+git :: Tìm commit có thêm/xoá một chuỗi :: git log -S'<chuoi>' --oneline
+git :: Tìm commit theo nội dung message :: git log --grep='<tu-khoa>' --oneline
+git :: Ai sửa từng dòng của file :: git blame <file>
+git :: Xem một commit :: git show <commit>
+git :: Tìm commit gây lỗi bằng chia đôi (bisect) :: git bisect start <xau> <tot>
+git :: Lịch sử mọi vị trí HEAD (cứu commit lỡ mất) :: git reflog
+
+# ── git: branch, merge, rebase ──
+git :: Danh sách branch kèm commit cuối :: git branch -vv
+git :: Tạo và chuyển sang branch mới :: git switch -c <branch>
+git :: Lỡ sửa trên nhầm branch: mang thay đổi sang branch mới :: git switch -c <branch>
+git :: Quay lại branch trước đó :: git switch -
+git :: Rebase branch lên nhánh chính :: git rebase origin/main
+git :: Rebase tương tác, gộp/sửa 5 commit gần nhất :: git rebase -i HEAD~5
+git :: Huỷ rebase / merge đang dở :: git rebase --abort ; git merge --abort
+git :: Lấy đúng một commit từ branch khác :: git cherry-pick <commit>
+git :: Xoá các branch local đã merge :: git branch --merged | grep -v '\*\|main' | xargs -r git branch -d
+git :: Hoàn tác một commit đã push bằng commit mới :: git revert <commit>
+
+# ── git: remote, stash, worktree ──
+git :: Danh sách remote :: git remote -v
+git :: Lấy về và dọn nhánh remote đã bị xoá :: git fetch --prune
+git :: Push branch mới và gắn upstream :: git push -u origin HEAD
+git :: Force push an toàn hơn (không đè commit người khác) :: git push --force-with-lease
+git :: Cất thay đổi tạm, kể cả file mới :: git stash push -u -m '<ten>'
+git :: Danh sách stash và lấy lại :: git stash list ; git stash pop
+git :: Làm việc song song trên branch khác không cần clone lại :: git worktree add ../<thu-muc> <branch>
+git :: Đổi URL remote :: git remote set-url origin <url>
+
 # ── mạng: kiểm tra port, DNS, TLS ──
 net :: Cổng nào đang lắng nghe và tiến trình nào giữ :: ss -tulpn
 net :: Tiến trình nào đang dùng port 8080 :: lsof -i :8080
