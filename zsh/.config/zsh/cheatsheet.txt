@@ -176,6 +176,7 @@ text :: So sánh hai file :: diff -u <a> <b>
 text :: Hai file giống nhau không (so hash) :: sha256sum <a> <b>
 
 # ── linux: file, thư mục, quyền ──
+file :: Bảng chọn thư mục để cd (→ vào, ← lên, Enter chọn, Esc huỷ) :: cd
 file :: Danh sách file chi tiết, có git status :: ll
 file :: Dung lượng từng thư mục con, lớn nhất trước :: du -h --max-depth=1 | sort -rh
 file :: Dung lượng các ổ đĩa :: df -h

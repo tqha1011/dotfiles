@@ -112,7 +112,7 @@ dotfiles/
 ├── zsh/
 │   ├── .zshrc                            # Shell config (oh-my-zsh, plugins, fzf, eza, bat, zoxide, starship)
 │   └── .config/zsh/
-│       ├── nav.zsh                       # pj / zp / o / ff / rgf: jump between projects, search, open in IDE
+│       ├── nav.zsh                       # bare cd: folder browser; pj / zp / o / ff / rgf: jump between projects, search, open in IDE
 │       ├── dev.zsh                       # git, gh, docker, ports, Postgres helpers
 │       ├── cheat.zsh                     # cheat / Ctrl-G: fzf lookup of docker, curl, jq, java/gradle and common Linux commands (data in cheatsheet.txt)
 │       ├── cheatsheet.txt                # One entry per line: group :: description :: command
