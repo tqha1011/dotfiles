@@ -283,3 +283,47 @@ net :: IP công khai của máy :: curl -s ifconfig.me
 net :: Đường đi tới host :: tracepath <host>
 net :: Wifi: danh sách mạng và kết nối :: nmcli device wifi list ; nmcli device wifi connect <ssid> --ask
 net :: Tải file kèm tiến độ :: curl -fLO <url>
+
+# ── server: dựng và quản lý VPS (Ubuntu/Debian, dùng apt) ──
+server :: Cập nhật danh sách gói và nâng cấp :: sudo apt update && sudo apt upgrade -y
+server :: Tạo user mới có quyền sudo :: sudo adduser <user> && sudo usermod -aG sudo <user>
+server :: Cho user chạy docker không cần sudo (đăng nhập lại mới có hiệu lực) :: sudo usermod -aG docker $USER
+server :: Tắt đăng nhập ssh bằng mật khẩu (sau khi đã ssh-copy-id) :: sudo sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config && sudo systemctl restart ssh
+server :: Firewall: cho ssh, http, https rồi bật :: sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable
+server :: Firewall: xem luật đang chạy :: sudo ufw status numbered
+server :: Log đăng nhập ssh thất bại (ai đang dò mật khẩu) :: journalctl -u ssh --since today | grep -i failed
+server :: Các lần đăng nhập gần đây :: last -n 10
+server :: Tạo swap 2G cho VPS ít RAM :: sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+server :: Thư mục nào đang ăn đĩa (log, docker...) :: sudo du -xh / --max-depth=2 2>/dev/null | sort -rh | head -20
+server :: Giới hạn dung lượng journal :: sudo journalctl --vacuum-size=200M
+server :: Xem và sửa crontab của user :: crontab -l ; crontab -e
+server :: Cú pháp cron: phút giờ ngày tháng thứ (mỗi ngày 3h sáng) :: 0 3 * * * /duong/dan/script.sh >> /var/log/job.log 2>&1
+server :: Uptime và load trung bình :: uptime
+server :: Đặt múi giờ :: sudo timedatectl set-timezone Asia/Ho_Chi_Minh
+server :: Tạo service systemd cho app của mình (rồi daemon-reload, enable --now) :: sudo systemctl edit --force --full <ten>.service
+
+# ── nginx: reverse proxy và HTTPS ──
+nginx :: Kiểm tra cú pháp config trước khi reload :: sudo nginx -t
+nginx :: Reload không ngắt kết nối :: sudo nginx -t && sudo systemctl reload nginx
+nginx :: Log lỗi, theo thời gian thực :: sudo tail -f /var/log/nginx/error.log
+nginx :: Log truy cập, theo thời gian thực :: sudo tail -f /var/log/nginx/access.log
+nginx :: Mẫu reverse proxy tới app ở cổng 8080 (đặt trong server { }) :: location / { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr; proxy_set_header X-Forwarded-Proto $scheme; }
+nginx :: Bật site: link từ sites-available sang sites-enabled :: sudo ln -s /etc/nginx/sites-available/<site> /etc/nginx/sites-enabled/
+nginx :: Xem config nginx đã gộp toàn bộ :: sudo nginx -T | less
+nginx :: Lấy chứng chỉ HTTPS miễn phí và tự sửa config nginx :: sudo certbot --nginx -d <domain>
+nginx :: Thử gia hạn chứng chỉ (không ghi gì) :: sudo certbot renew --dry-run
+nginx :: 502 Bad Gateway: app có đang nghe đúng cổng không :: ss -tulpn | grep <cong>
+nginx :: Kiểm tra từ ngoài: header và redirect :: curl -sIL https://<domain>
+
+# ── ci: GitHub Actions và gh ──
+ci :: Mẫu workflow tối thiểu: test khi push và PR (.github/workflows/ci.yml) :: printf 'name: ci\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: ./gradlew test\n' 
+ci :: Danh sách các lần chạy workflow gần đây :: gh run list --limit 10
+ci :: Xem log lần chạy, chỉ phần bước lỗi :: gh run view <run-id> --log-failed
+ci :: Theo dõi lần chạy đang diễn ra :: gh run watch
+ci :: Chạy lại các job bị lỗi :: gh run rerun <run-id> --failed
+ci :: Kích hoạt workflow bằng tay (cần on: workflow_dispatch) :: gh workflow run <ten>.yml
+ci :: Thêm secret cho repo (không lộ trong log) :: gh secret set <TEN_SECRET>
+ci :: Tạo pull request từ branch hiện tại :: gh pr create --fill
+ci :: Xem trạng thái check của PR :: gh pr checks
+ci :: Build và đẩy image lên GitHub Container Registry :: echo $GH_TOKEN | docker login ghcr.io -u <user> --password-stdin && docker push ghcr.io/<user>/<image>:<tag>
+ci :: Chạy workflow trên máy mình để thử (cần cài act) :: act -j test
