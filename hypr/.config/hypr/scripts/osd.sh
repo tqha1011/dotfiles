@@ -2,10 +2,16 @@
 # Phím media + popup OSD qua dunst (cùng stack tag → thay tại chỗ, không chồng)
 # osd.sh {volume-up|volume-down|volume-mute|mic-mute|brightness-up|brightness-down}
 
-notify() { # notify <icon> <nhãn> <giá trị 0-100>
+. "$HOME/.cache/theme/palette.sh" 2>/dev/null
+
+notify() { # notify <icon> <nhãn> <giá trị 0-100> [màu viền]
+    local extra=()
+    # tắt tiếng / tắt mic: viền đỏ cho dễ nhận ra
+    [ -n "$4" ] && extra=(-h "string:frcolor:$4" -h "string:hlcolor:$4")
     notify-send -a OSD -u low -t 1200 \
         -h string:x-dunst-stack-tag:osd \
         -h int:value:"$3" \
+        "${extra[@]}" \
         "$1  $2  $3%"
 }
 
@@ -16,9 +22,9 @@ volume() { # volume <sink|source>
     pct=$(awk '{printf "%d", $2 * 100 + 0.5}' <<<"$out")
 
     if [ "$1" = source ]; then
-        if [[ $out == *MUTED* ]]; then notify 󰍭 "Mic tắt" 0; else notify 󰍬 "Mic" "$pct"; fi
+        if [[ $out == *MUTED* ]]; then notify 󰍭 "Mic tắt" 0 "${THEME_RED:-#f7768e}"; else notify 󰍬 "Mic" "$pct"; fi
     elif [[ $out == *MUTED* ]]; then
-        notify 󰝟 "Tắt tiếng" 0
+        notify 󰝟 "Tắt tiếng" 0 "${THEME_RED:-#f7768e}"
     elif [ "$pct" -lt 34 ]; then
         notify 󰕿 "Âm lượng" "$pct"
     elif [ "$pct" -lt 67 ]; then

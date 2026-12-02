@@ -36,7 +36,8 @@
     font = JetBrainsMono Nerd Font 11
     line_height = 2
     markup = full
-    format = "<b>%s</b>\n%b"
+    # dòng app nhỏ + mờ, tiêu đề đậm, nội dung; glyph theo app ở các rule bên dưới
+    format = "<span size='x-small' alpha='55%'>󰂚  %a</span>\n<b>%s</b>\n%b"
     alignment = left
     vertical_alignment = center
     show_age_threshold = 60
@@ -89,8 +90,14 @@
 # Ảnh chụp màn hình từ hyprshot: viền vàng + thumbnail lớn (icon chính là ảnh vừa chụp)
 [hyprshot]
     appname = Hyprshot
+    format = "<span size='x-small' alpha='55%'>󰹑  %a</span>\n<b>%s</b>\n%b"
     frame_color = "#e0af68"
     max_icon_size = 128
+
+# Báo lệnh dài xong từ notify.zsh (viền xanh/đỏ theo kết quả do chính hint frcolor đặt)
+[terminal]
+    appname = Terminal
+    format = "<span size='x-small' alpha='55%'>󰆍  %a</span>\n<b>%s</b>\n%b"
 
 # OSD âm lượng/độ sáng từ hypr/scripts/osd.sh: gọn, không vào lịch sử
 [osd]
