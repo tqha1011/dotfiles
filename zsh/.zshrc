@@ -22,6 +22,9 @@ if command -v fzf >/dev/null; then
   source <(fzf --zsh)
 fi
 
+# Bỏ compaudit (kiểm tra quyền thư mục completion, ~40ms mỗi lần mở terminal); máy một người dùng nên không cần
+ZSH_DISABLE_COMPFIX=true
+
 source $ZSH/oh-my-zsh.sh
 bindkey '^R' fzf-history-widget # oh-my-zsh key-bindings.zsh gắn lại Ctrl-R sau khi fzf đã gắn
 
