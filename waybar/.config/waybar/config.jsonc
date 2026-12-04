@@ -17,9 +17,26 @@
     "group/group-power",
   ],
 
-  // Chấm workspace: nhãn rỗng, CSS vẽ chấm và giãn chấm active thành vạch
+  // Số workspace + icon app đang mở trong đó: liếc là biết đang ở đâu, chỗ nào có gì
   "hyprland/workspaces": {
-    "format": "",
+    "format": "{id}{windows}",
+    "format-window-separator": "",
+    "window-rewrite-default": " 󰣆",
+    "window-rewrite": {
+      "class<brave-browser>": " 󰖟",
+      "class<firefox>": " 󰈹",
+      "class<com.mitchellh.ghostty|ghostty.*|floating.nmtui>": " 󰆍",
+      "class<floating.btop>": " 󰍛",
+      "class<jetbrains-idea.*>": " ",
+      "class<jetbrains-rider>": " 󰌛",
+      "class<code|code-url-handler>": " 󰨞",
+      "class<org.kde.dolphin>": " 󰉋",
+      "class<org.telegram.desktop>": " ",
+      "class<discord|vesktop>": " 󰙯",
+      "class<obsidian>": " 󰠮",
+      "class<mpv>": " 󰕧",
+      "class<Spotify|spotify>": " 󰓇",
+    },
     "persistent-workspaces": {
       "*": 5,
     },
