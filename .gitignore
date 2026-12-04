@@ -17,3 +17,7 @@ yazi/.config/yazi/theme.toml
 
 # Python bytecode
 __pycache__/
+
+# Hình nền tải thêm chỉ giữ ở máy (nặng, bản quyền của tác giả); ảnh đã commit từ trước vẫn được theo dõi
+assets/.local/share/wallpapers/*
+!assets/.local/share/wallpapers/SOURCES.txt

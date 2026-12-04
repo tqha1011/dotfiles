@@ -408,7 +408,7 @@ hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = 1 }))
 hl.bind("SUPER + L", hl.dsp.exec_cmd("loginctl lock-session")) -- qua hypridle → không bao giờ chạy 2 hyprlock
 -- 5 thẻ 180px giữa màn hình: lề trái/phải = (1920 - 5*180 - 4*16) / 2
 hl.bind("SUPER + Escape", hl.dsp.exec_cmd("~/.config/hypr/scripts/power-menu.sh"))
-hl.bind("SUPER + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper-picker-rofi.sh"))
+hl.bind("SUPER + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wall-picker.sh"))
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(menu)) -- "Space + F" cũ bị Hyprland hiểu thành phím F trơn
 
 -- Screenshots (hyprshot: lưu vào ~/Pictures/Screenshots + copy clipboard + gửi thông báo)
@@ -482,6 +482,8 @@ hl.layer_rule({ name = "notifications", match = { namespace = "notifications" },
 hl.layer_rule({ name = "logout", match = { namespace = "logout_dialog" }, blur = true, animation = "fade" })
 -- bảng Wi-Fi/Bluetooth tự animate trong QML nên tắt animation của Hyprland
 hl.layer_rule({ name = "net-panel", match = { namespace = "net-panel" }, blur = true, ignore_alpha = 0.25, no_anim = true })
+-- bảng chọn hình nền (SUPER+W): phủ toàn màn hình, tối + blur, animation cũng nằm trong QML
+hl.layer_rule({ name = "wall-picker", match = { namespace = "wall-picker" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
