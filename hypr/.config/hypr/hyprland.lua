@@ -104,6 +104,11 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/scripts/apply-theme.sh")
 end)
 
+-- tổng quan workspace (SUPER+Tab) nằm ẩn sẵn để bấm là hiện ngay
+hl.on("hyprland.start", function()
+    hl.exec_cmd("OVERVIEW_HIDDEN=1 qs -c overview -n -d")
+end)
+
 -- start the fcitx-5
 hl.on("hyprland.start", function()
     hl.exec_cmd("fcitx5 -d")
@@ -201,7 +206,7 @@ hl.config({
             color        = "rgba(00000066)",
         },
 
-        -- Kính mờ thật cho waybar, rofi, dunst, wlogout (layer rules): đủ mạnh để chữ phía sau không đọc được
+        -- Kính mờ thật cho waybar, rofi, dunst (layer rules): đủ mạnh để chữ phía sau không đọc được
         blur             = {
             enabled  = true,
             size     = 8,
@@ -481,7 +486,7 @@ hl.layer_rule({
 -- Kính mờ cho rofi, thông báo và menu nguồn (ignore_alpha: không blur vùng trong suốt)
 hl.layer_rule({ name = "rofi", match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.2, animation = "popin 85%" })
 hl.layer_rule({ name = "notifications", match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.2, animation = "slide right" })
-hl.layer_rule({ name = "logout", match = { namespace = "logout_dialog" }, blur = true, animation = "fade" })
+hl.layer_rule({ name = "power-menu", match = { namespace = "power-menu" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 -- bảng Wi-Fi/Bluetooth tự animate trong QML nên tắt animation của Hyprland
 hl.layer_rule({ name = "net-panel", match = { namespace = "net-panel" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 -- bảng chọn hình nền (SUPER+W): phủ toàn màn hình, tối + blur, animation cũng nằm trong QML

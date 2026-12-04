@@ -1,6 +1,6 @@
 // Tổng quan workspace: mỗi workspace một thẻ có hình xem trước cửa sổ, thẻ đang đứng được đánh dấu.
 //   đóng/mở:   ~/.config/hypr/scripts/overview.sh   (SUPER+Tab)
-// Chạy theo yêu cầu như net-panel: đóng xong là thoát, không chiếm RAM lúc không dùng.
+// Chạy ngầm từ lúc đăng nhập (hyprland.lua, OVERVIEW_HIDDEN=1) để bấm là hiện ngay; tốn khoảng 180 MB RAM.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -34,7 +34,10 @@ ShellRoot {
     readonly property color accent: tokens.accent ?? "#7aa2f7"
     readonly property string mono: "JetBrainsMono Nerd Font"
 
-    Component.onCompleted: show()
+    Component.onCompleted: {
+        if (!Quickshell.env("OVERVIEW_HIDDEN")) // khởi động cùng phiên thì nằm ẩn
+            show();
+    }
 
     function show() {
         const focused = Hyprland.focusedMonitor?.name;
@@ -134,6 +137,8 @@ ShellRoot {
     FileView {
         path: Quickshell.env("HOME") + "/.cache/theme/palette.json"
         blockLoading: true
+        watchChanges: true // tiến trình sống lâu: đổi theme-mode phải đổi màu theo
+        onFileChanged: reload()
         onLoaded: {
             try {
                 root.tokens = JSON.parse(text());
@@ -169,12 +174,6 @@ ShellRoot {
 
         interval: 180
         onTriggered: Quickshell.execDetached(["hyprctl", "dispatch", root.pending])
-    }
-
-    Timer {
-        interval: 600
-        running: !root.opened
-        onTriggered: Qt.quit()
     }
 
     IpcHandler {

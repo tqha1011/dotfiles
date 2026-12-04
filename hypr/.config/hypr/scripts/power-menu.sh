@@ -1,4 +1,3 @@
 #!/usr/bin/env bash
-# Menu nguồn (SUPER+Escape và icon nguồn trên waybar).
-# -L/-R = (1920 - 5*180 - 4*16) / 2, theo cỡ nút trong wlogout/style.css
-pidof wlogout >/dev/null || exec wlogout -p layer-shell -b 5 -c 16 -T 440 -B 440 -L 478 -R 478
+# Đóng/mở menu nguồn (SUPER+Escape và icon nguồn trên waybar). Quickshell, chỉ chạy khi được mở.
+qs ipc -c power-menu call power toggle >/dev/null 2>&1 || exec qs -c power-menu -n -d >/dev/null

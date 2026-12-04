@@ -42,7 +42,7 @@ dotfiles/
 │           ├── theme-mode                # Palette switch: <preset> | wallpaper (SUPER+SHIFT+T toggles)
 │           ├── theme-picker.sh           # Rofi palette menu (SUPER+T)
 │           ├── net-panel.sh              # Opens/closes the Wi-Fi + Bluetooth panel (starts on demand)
-│           ├── power-menu.sh             # wlogout power menu (SUPER+Escape and the waybar power icon)
+│           ├── power-menu.sh             # Opens/closes the power menu (SUPER+Escape and the waybar power icon)
 │           ├── theme-render.py           # Renders palette tokens into every app's color file
 │           ├── dropdown-term.sh          # Drop-down ghostty scratchpad (SUPER+`)
 │           ├── project-picker.sh         # Pick a repo under ~/Code: terminal + zellij (SUPER+O) or IDE (SUPER+SHIFT+O)
@@ -59,6 +59,7 @@ dotfiles/
 │       ├── wall-picker/shell.qml         # Wallpaper picker: slanted image strip (SUPER+W)
 │       ├── dashboard/                    # Clock, music, calendar, volume, brightness, system meters (QML)
 │       ├── overview/shell.qml            # Workspace overview with live window previews (SUPER+Tab)
+│       ├── power-menu/shell.qml          # Lock / sleep / shut down / reboot / log out (SUPER+Escape)
 │       └── net-panel/                    # Wi-Fi + Bluetooth glass panel (click the waybar icons; QML)
 │       ├── shell.qml                     # Window, open/close animation, `panel toggle` IPC
 │       ├── Wifi*.qml / Bluetooth*.qml    # Sections and rows
@@ -99,9 +100,7 @@ dotfiles/
 │   └── .local/share/color-schemes/
 │       └── TokyoNight.colors             # KDE/Qt color scheme (applied by hypr/scripts/apply-theme.sh)
 │
-├── wlogout/
-│   └── .config/wlogout/
-│       ├── layout                        # Power menu entries
+├── layout                        # Power menu entries
 │       ├── style.css
 │       └── icons/                        # PNG icons rendered from Nerd Font glyphs (normal + hover)
 │
@@ -189,11 +188,11 @@ sudo pacman -S --needed \
 | `wireplumber` | Provides `wpctl`, used for volume keybinds |
 | `pavucontrol` | Audio mixer (opened from the waybar pulseaudio module) |
 | `networkmanager` | Provides `nmcli`, used by the network module |
-| `quickshell` | Wallpaper picker, center dashboard, workspace overview and Wi-Fi + Bluetooth panel in `quickshell/` (all started on demand, quit when closed) |
+| `quickshell` | Wallpaper picker, center dashboard, workspace overview, power menu and Wi-Fi + Bluetooth panel in `quickshell/` (started on demand and quit when closed, except the overview, which waits hidden from login) |
 | `upower` | Battery meter in the dashboard |
 | `blueman` + `bluez-utils` | Bluetooth pairing prompts (`blueman-applet`), advanced manager, `bluetoothctl` |
 | `network-manager-applet` + `nm-connection-editor` | Password prompts (`nm-applet`) and advanced connection settings |
-| `imagemagick` | Provides `magick`, used to render the wlogout icons and the color picker swatch |
+| `imagemagick` | Provides `magick`, used to render the color picker swatch |
 | `ttf-jetbrains-mono-nerd` | Nerd Font used across waybar, rofi, ghostty |
 | `otf-font-awesome` | Icon glyphs used by waybar |
 | `awww` | Wallpaper daemon (autostarted in `hyprland.lua`, sets/transitions wallpapers) |
@@ -208,12 +207,11 @@ sudo pacman -S --needed \
 
 ```bash
 yay -S --needed \
-  wlogout waypaper brave-bin bibata-cursor-theme-bin
+  waypaper brave-bin bibata-cursor-theme-bin
 ```
 
 | Package | Used for |
 | --- | --- |
-| `wlogout` | Power menu (SUPER+Escape) |
 | `waypaper` | GUI wallpaper picker (alternative to the rofi script) |
 | `brave-bin` | Browser autostarted on login |
 | `bibata-cursor-theme-bin` | Cursor (Bibata-Modern-Ice) for Hyprland, GTK, Qt and SDDM |
@@ -242,7 +240,7 @@ Clone the repo and stow the packages you want:
 ```bash
 git clone <this-repo-url> ~/Code/personal/dotfiles
 cd ~/Code/personal/dotfiles
-stow hypr waybar rofi dunst fastfetch ghostty waypaper wlogout zsh assets theme atuin zellij yazi quickshell
+stow hypr waybar rofi dunst fastfetch ghostty waypaper zsh assets theme atuin zellij yazi quickshell
 ```
 
 Login screen (SDDM) theme, outside `$HOME` so it needs root:

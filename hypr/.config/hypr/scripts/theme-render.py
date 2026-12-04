@@ -9,7 +9,6 @@ Template: ~/.config/theme/templates/*, placeholder {{token}} / {{token.hex}} (kh
 Chỉ ghi file khi nội dung đổi. In ra danh sách file đã đổi (theme-mode dùng để biết cần reload gì).
 """
 
-import hashlib
 import json
 import re
 import shutil
@@ -23,7 +22,7 @@ THEME = HOME / ".config/theme"
 CACHE = HOME / ".cache/theme"
 
 OUTPUTS = {
-    "gtk-define.css": [HOME / ".config/waybar/colors.css", HOME / ".config/wlogout/colors.css"],
+    "gtk-define.css": [HOME / ".config/waybar/colors.css"],
     "rofi.rasi": [HOME / ".config/rofi/shared/colors.rasi"],
     "dunst.conf": [HOME / ".config/dunst/dunstrc.d/50-colors.conf"],
     "hyprland.lua": [HOME / ".config/hypr/colors.lua"],
@@ -164,27 +163,6 @@ def write(path, content, changed):
     changed.append(str(path))
 
 
-def wlogout_icons(palette, changed):
-    """Icon menu nguồn: glyph Nerd Font tô bằng muted / fg / red (bản -hover sáng hơn)."""
-    glyphs = {"lock": 0xF033E, "logout": 0xF0343, "suspend": 0xF04B2, "reboot": 0xF0709, "shutdown": 0xF0425}
-    font = "/usr/share/fonts/TTF/JetBrainsMonoNerdFontPropo-Regular.ttf"
-    out = HOME / ".config/wlogout/icons"
-    stamp = out / ".palette"
-    key = hashlib.sha1(f"{palette['muted']}{palette['fg']}{palette['red']}".encode()).hexdigest()
-    if stamp.exists() and stamp.read_text() == key:
-        return
-    out.mkdir(parents=True, exist_ok=True)
-    for name, cp in glyphs.items():
-        hover = palette["red"] if name == "shutdown" else palette["fg"]
-        for suffix, color in (("", palette["muted"]), ("-hover", hover)):
-            subprocess.run(["magick", "-background", "none", "-fill", color, "-font", font,
-                            "-pointsize", "200", f"label:{chr(cp)}", "-trim", "+repage",
-                            "-gravity", "center", "-extent", "220x220", str(out / f"{name}{suffix}.png")],
-                           check=True)
-    stamp.write_text(key)
-    changed.append(str(out))
-
-
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "tokyonight"
     if mode == "list":
@@ -201,7 +179,6 @@ def main():
             write(target, content, changed)
     for version in ("3.0", "4.0"):
         write(HOME / f".config/gtk-{version}/colors.css", gtk_colors(palette, version), changed)
-    wlogout_icons(palette, changed)
     write(CACHE / "palette.json", json.dumps(palette, indent=2) + "\n", changed)
     print("\n".join(changed))
 
