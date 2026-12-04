@@ -34,6 +34,7 @@ dotfiles/
 │       └── scripts/
 │           ├── wall-picker.sh            # Opens/closes the wallpaper picker (SUPER+W)
 │           ├── dashboard.sh              # Opens/closes the center dashboard (SUPER+D or the waybar clock)
+│           ├── overview.sh               # Opens/closes the workspace overview (SUPER+Tab)
 │           ├── set-wallpaper.sh          # Sets wallpaper + records it in ~/.cache/current-wallpaper
 │           ├── apply-theme.sh            # Dark GTK/Qt, Tela-dark icons, Bibata cursor (runs at login)
 │           ├── osd.sh                    # Volume/brightness keys + dunst progress popup
@@ -57,6 +58,7 @@ dotfiles/
 │   └── .config/quickshell/
 │       ├── wall-picker/shell.qml         # Wallpaper picker: slanted image strip (SUPER+W)
 │       ├── dashboard/                    # Clock, music, calendar, volume, brightness, system meters (QML)
+│       ├── overview/shell.qml            # Workspace overview with live window previews (SUPER+Tab)
 │       └── net-panel/                    # Wi-Fi + Bluetooth glass panel (click the waybar icons; QML)
 │       ├── shell.qml                     # Window, open/close animation, `panel toggle` IPC
 │       ├── Wifi*.qml / Bluetooth*.qml    # Sections and rows
@@ -187,7 +189,7 @@ sudo pacman -S --needed \
 | `wireplumber` | Provides `wpctl`, used for volume keybinds |
 | `pavucontrol` | Audio mixer (opened from the waybar pulseaudio module) |
 | `networkmanager` | Provides `nmcli`, used by the network module |
-| `quickshell` | Wallpaper picker, center dashboard and Wi-Fi + Bluetooth panel in `quickshell/` (all started on demand, quit when closed) |
+| `quickshell` | Wallpaper picker, center dashboard, workspace overview and Wi-Fi + Bluetooth panel in `quickshell/` (all started on demand, quit when closed) |
 | `upower` | Battery meter in the dashboard |
 | `blueman` + `bluez-utils` | Bluetooth pairing prompts (`blueman-applet`), advanced manager, `bluetoothctl` |
 | `network-manager-applet` + `nm-connection-editor` | Password prompts (`nm-applet`) and advanced connection settings |

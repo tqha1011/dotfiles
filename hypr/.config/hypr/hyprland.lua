@@ -410,6 +410,7 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("loginctl lock-session")) -- qua hypridle �
 hl.bind("SUPER + Escape", hl.dsp.exec_cmd("~/.config/hypr/scripts/power-menu.sh"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wall-picker.sh"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("~/.config/hypr/scripts/dashboard.sh")) -- bảng điều khiển trung tâm
+hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("~/.config/hypr/scripts/overview.sh")) -- tổng quan workspace
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(menu)) -- "Space + F" cũ bị Hyprland hiểu thành phím F trơn
 
 -- Screenshots (hyprshot: lưu vào ~/Pictures/Screenshots + copy clipboard + gửi thông báo)
@@ -487,6 +488,8 @@ hl.layer_rule({ name = "net-panel", match = { namespace = "net-panel" }, blur = 
 hl.layer_rule({ name = "wall-picker", match = { namespace = "wall-picker" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 -- bảng điều khiển trung tâm (SUPER+D / đồng hồ waybar)
 hl.layer_rule({ name = "dashboard", match = { namespace = "dashboard" }, blur = true, ignore_alpha = 0.25, no_anim = true })
+-- tổng quan workspace (SUPER+Tab)
+hl.layer_rule({ name = "overview", match = { namespace = "overview" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
