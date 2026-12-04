@@ -1,6 +1,5 @@
 // Tổng quan workspace: mỗi workspace một thẻ có hình xem trước cửa sổ, thẻ đang đứng được đánh dấu.
-//   đóng/mở:   ~/.config/hypr/scripts/overview.sh   (SUPER+Tab)
-// Chạy ngầm từ lúc đăng nhập (hyprland.lua, OVERVIEW_HIDDEN=1) để bấm là hiện ngay; tốn khoảng 180 MB RAM.
+//   đóng/mở:   ~/.config/hypr/scripts/hub.sh overview   (SUPER+Tab)
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -8,7 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Widgets
 
-ShellRoot {
+Scope {
     id: root
 
     property bool opened: false // cửa sổ đang mở
@@ -33,11 +32,6 @@ ShellRoot {
     readonly property color fgDim: tokens.fg_dim ?? "#a9b1d6"
     readonly property color accent: tokens.accent ?? "#7aa2f7"
     readonly property string mono: "JetBrainsMono Nerd Font"
-
-    Component.onCompleted: {
-        if (!Quickshell.env("OVERVIEW_HIDDEN")) // khởi động cùng phiên thì nằm ẩn
-            show();
-    }
 
     function show() {
         const focused = Hyprland.focusedMonitor?.name;

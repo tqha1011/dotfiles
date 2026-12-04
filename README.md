@@ -34,7 +34,7 @@ dotfiles/
 │       └── scripts/
 │           ├── wall-picker.sh            # Opens/closes the wallpaper picker (SUPER+W)
 │           ├── dashboard.sh              # Opens/closes the center dashboard (SUPER+D or the waybar clock)
-│           ├── overview.sh               # Opens/closes the workspace overview (SUPER+Tab)
+│           ├── hub.sh                    # Opens/closes the resident screens: launcher (SUPER+Space) and overview (SUPER+Tab)
 │           ├── set-wallpaper.sh          # Sets wallpaper + records it in ~/.cache/current-wallpaper
 │           ├── apply-theme.sh            # Dark GTK/Qt, Tela-dark icons, Bibata cursor (runs at login)
 │           ├── osd.sh                    # Volume/brightness keys + dunst progress popup
@@ -58,7 +58,7 @@ dotfiles/
 │   └── .config/quickshell/
 │       ├── wall-picker/shell.qml         # Wallpaper picker: slanted image strip (SUPER+W)
 │       ├── dashboard/                    # Clock, music, calendar, volume, brightness, system meters (QML)
-│       ├── overview/shell.qml            # Workspace overview with live window previews (SUPER+Tab)
+│       ├── hub/                          # Resident process: Launcher.qml (SUPER+Space / SUPER+R), Overview.qml (SUPER+Tab)
 │       ├── power-menu/shell.qml          # Lock / sleep / shut down / reboot / log out (SUPER+Escape)
 │       └── net-panel/                    # Wi-Fi + Bluetooth glass panel (click the waybar icons; QML)
 │       ├── shell.qml                     # Window, open/close animation, `panel toggle` IPC
@@ -163,7 +163,7 @@ sudo pacman -S --needed \
 | `hyprland` | Wayland compositor (config in `hypr/`, written in Lua) |
 | `hypridle` / `hyprlock` | Idle timeout handling and lock screen |
 | `waybar` | Status bar |
-| `rofi` | App launcher (SUPER+R / SUPER+Space), theme menu, clipboard history |
+| `rofi` | Theme menu, clipboard history, project picker, and the fallback app launcher |
 | `dunst` | Notification daemon |
 | `fastfetch` | Terminal system info banner |
 | `ghostty` | Terminal emulator |
@@ -188,7 +188,7 @@ sudo pacman -S --needed \
 | `wireplumber` | Provides `wpctl`, used for volume keybinds |
 | `pavucontrol` | Audio mixer (opened from the waybar pulseaudio module) |
 | `networkmanager` | Provides `nmcli`, used by the network module |
-| `quickshell` | Wallpaper picker, center dashboard, workspace overview, power menu and Wi-Fi + Bluetooth panel in `quickshell/` (started on demand and quit when closed, except the overview, which waits hidden from login) |
+| `quickshell` | App launcher, workspace overview, wallpaper picker, center dashboard, power menu and Wi-Fi + Bluetooth panel in `quickshell/` (the launcher and overview share one process that waits hidden from login; the rest start on demand and quit when closed) |
 | `upower` | Battery meter in the dashboard |
 | `blueman` + `bluez-utils` | Bluetooth pairing prompts (`blueman-applet`), advanced manager, `bluetoothctl` |
 | `network-manager-applet` + `nm-connection-editor` | Password prompts (`nm-applet`) and advanced connection settings |
