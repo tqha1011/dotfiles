@@ -131,7 +131,7 @@
 
   "clock": {
     "format": "{:%H:%M}",
-    "format-alt": "{:%a %d/%m  %H:%M}",
+    "on-click": "~/.config/hypr/scripts/dashboard.sh", // đồng hồ lớn, nhạc, lịch, âm lượng
     "tooltip-format": "<tt>{calendar}</tt>",
     "calendar": {
       "mode": "month",
