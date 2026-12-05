@@ -184,8 +184,7 @@ Rectangle {
             x: root.edge
             y: 615 * root.s - height / 2
             text: {
-                const s = root.now.toLocaleDateString(Qt.locale("vi_VN"), "dddd, dd MMMM")
-                return s.charAt(0).toUpperCase() + s.slice(1)
+                return root.now.toLocaleDateString(Qt.locale("en_US"), "dddd, dd MMMM")
             }
             color: Qt.rgba(1, 1, 1, 0.8)
             font.family: root.display
