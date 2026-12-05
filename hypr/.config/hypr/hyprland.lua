@@ -104,19 +104,15 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/scripts/apply-theme.sh")
 end)
 
--- quickshell nằm ẩn sẵn: trình mở app và tổng quan workspace bấm là hiện ngay
-hl.on("hyprland.start", function()
-    hl.exec_cmd("qs -c hub -n -d")
-end)
-
 -- start the fcitx-5
 hl.on("hyprland.start", function()
     hl.exec_cmd("fcitx5 -d")
 end)
 
--- start dunst (chạy trước để giữ D-Bus notifications, không để plasma chiếm)
+-- quickshell nằm ẩn sẵn: thông báo, trình mở app, tổng quan workspace.
+-- Chạy sớm để giữ D-Bus notifications, không để plasma / dunst chiếm
 hl.on("hyprland.start", function()
-    hl.exec_cmd("dunst")
+    hl.exec_cmd("qs -c hub -n -d")
 end)
 
 -- start hypridle (tự khóa / tắt màn / suspend theo hypridle.conf)
@@ -393,7 +389,7 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
--- osd.sh chạy lệnh wpctl/brightnessctl rồi hiện popup có thanh tiến trình qua dunst
+-- osd.sh chạy lệnh wpctl/brightnessctl rồi hiện popup có thanh tiến trình (hub/Notifications.qml)
 local osd = "~/.config/hypr/scripts/osd.sh "
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(osd .. "volume-up"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(osd .. "volume-down"), { locked = true, repeating = true })
@@ -425,10 +421,10 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd(screenshot .. "window"))
 hl.bind("CTRL + Print", hl.dsp.exec_cmd(screenshot .. "output -m active"))
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd(screenshot .. "region")) -- cho bàn phím không có Print
 
--- Notifications (dunst)
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("dunstctl history-pop"))
-hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("dunstctl close-all"))
-hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd("dunstctl set-paused toggle")) -- bật/tắt chế độ không làm phiền
+-- Thông báo (quickshell/hub/Notifications.qml)
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh notifications")) -- bảng lịch sử
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc -c hub call notifications dismissAll"))
+hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd("qs ipc -c hub call notifications dnd")) -- bật/tắt chế độ không làm phiền
 
 -- Tiện ích: lịch sử clipboard, hút màu
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/clipboard.sh"))
@@ -493,6 +489,9 @@ hl.layer_rule({ name = "net-panel", match = { namespace = "net-panel" }, blur = 
 hl.layer_rule({ name = "wall-picker", match = { namespace = "wall-picker" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 -- bảng điều khiển trung tâm (SUPER+D / đồng hồ waybar)
 hl.layer_rule({ name = "dashboard", match = { namespace = "dashboard" }, blur = true, ignore_alpha = 0.25, no_anim = true })
+-- popup và bảng thông báo (tự animate trong QML)
+hl.layer_rule({ name = "notify-popup", match = { namespace = "notify-popup" }, blur = true, ignore_alpha = 0.25, no_anim = true })
+hl.layer_rule({ name = "notify-center", match = { namespace = "notify-center" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 -- trình mở app (SUPER+Space)
 hl.layer_rule({ name = "launcher", match = { namespace = "launcher" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 -- tổng quan workspace (SUPER+Tab)

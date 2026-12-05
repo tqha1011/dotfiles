@@ -54,7 +54,7 @@ fi
 # Reload những app có file màu vừa đổi (rofi, hyprlock đọc lại ở lần mở sau)
 grep -q 'colors.lua' <<<"$changed" && hyprctl reload >/dev/null
 grep -q 'waybar' <<<"$changed" && pkill -USR2 -x waybar
-grep -q 'dunst' <<<"$changed" && dunstctl reload
+grep -q 'dunst' <<<"$changed" && pgrep -x dunst >/dev/null && dunstctl reload # đừng gọi khi nó không chạy: D-Bus sẽ bật nó lên
 grep -q 'ghostty' <<<"$changed" && pkill -USR2 -x ghostty
 
 if [ -n "$changed" ] && [ "$1" != apply ]; then

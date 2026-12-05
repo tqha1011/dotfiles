@@ -26,6 +26,7 @@ window#waybar {
 #system,
 #audio,
 #connect,
+#custom-notify,
 #battery,
 #clock,
 #group-power {
@@ -39,6 +40,7 @@ window#waybar {
   transition: background-color 120ms ease-out, border-color 120ms ease-out;
 }
 
+#custom-notify,
 #battery,
 #clock {
   padding: 0 14px;
@@ -48,6 +50,7 @@ window#waybar {
 #system:hover,
 #audio:hover,
 #connect:hover,
+#custom-notify:hover,
 #battery:hover,
 #clock:hover,
 #group-power:hover {
@@ -194,8 +197,13 @@ window#waybar.empty #window {
   color: alpha(@fg, 0.45);
 }
 
-#bluetooth.connected {
+#bluetooth.connected,
+#custom-notify.unread {
   color: @accent;
+}
+
+#custom-notify.quiet {
+  color: alpha(@fg, 0.45);
 }
 
 /* ---- Volume slider (drawer) ---- */

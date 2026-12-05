@@ -12,6 +12,7 @@
     "group/system",
     "group/audio",
     "group/connect",
+    "custom/notify",
     "battery",
     "clock",
     "group/group-power",
@@ -71,6 +72,16 @@
     "return-type": "json",
     "interval": 5,
     "on-click": "ghostty --class=floating.btop -e btop",
+  },
+
+  // Chuông: số thông báo chưa xem; hub ghi file rồi gửi signal 8
+  "custom/notify": {
+    "exec": "cat ~/.cache/notify-state.json 2>/dev/null || echo '{\"text\": \"󰂚\"}'",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 8,
+    "on-click": "~/.config/hypr/scripts/hub.sh notifications",
+    "on-click-right": "qs ipc -c hub call notifications dnd",
   },
 
   // Wi-Fi + Bluetooth chung một viên
