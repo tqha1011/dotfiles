@@ -2,10 +2,38 @@
 
 Personal Linux desktop configuration for a Hyprland-based Wayland setup, managed with [GNU Stow](https://www.gnu.org/software/stow/). Each top-level directory is a stow package that maps onto `$HOME`.
 
+![Picking a wallpaper: slanted strip, then a circle that opens from the center](docs/screenshots/wallpaper.webp)
+
+Floating glass bar and cards, with a launcher, workspace overview, notification center, wallpaper picker, dashboard and power menu written in [Quickshell](https://quickshell.org). One palette file colors everything.
+
+![Desktop](docs/screenshots/desktop.webp)
+
+| | |
+| --- | --- |
+| ![Launcher](docs/screenshots/launcher.webp)<br>**Launcher** `SUPER+Space` | ![Workspace overview](docs/screenshots/overview.webp)<br>**Workspace overview** `SUPER+Tab` |
+| ![Wallpaper picker](docs/screenshots/picker.webp)<br>**Wallpaper picker** `SUPER+W` | ![Dashboard](docs/screenshots/dashboard.webp)<br>**Dashboard** `SUPER+D` |
+| ![Notification center](docs/screenshots/notifications.webp)<br>**Notification center** `SUPER+N` | ![Power menu](docs/screenshots/power.webp)<br>**Power menu** `SUPER+Escape` |
+
+## Keybindings
+
+| Keys | Action |
+| --- | --- |
+| `SUPER+Space` / `SUPER+R` | Launcher: apps, calculator, `>` commands |
+| `SUPER+Tab` | Workspace overview |
+| `SUPER+W` | Wallpaper picker |
+| `SUPER+D` | Dashboard (also the bar clock) |
+| `SUPER+N` / `SUPER+SHIFT+N` / `SUPER+CTRL+N` | Notification center / close popups / do not disturb |
+| `SUPER+T` / `SUPER+SHIFT+T` | Palette menu / follow the wallpaper |
+| `SUPER+O` / `SUPER+SHIFT+O` | Open a project in a terminal / IDE |
+| `` SUPER+` `` | Drop-down terminal |
+| `SUPER+L` / `SUPER+Escape` | Lock / power menu |
+
 ## Directory tree
 
 ```text
 dotfiles/
+├── docs/screenshots/                     # Images used by this README (not a stow package)
+│
 ├── assets/
 │   └── .local/share/
 │       ├── ascii/
@@ -14,7 +42,7 @@ dotfiles/
 │
 ├── dunst/
 │   └── .config/dunst/
-│       └── dunstrc                       # Notifications (TokyoNight, same palette as rofi)
+│       └── dunstrc                       # Fallback notification daemon (not autostarted; the Quickshell hub serves notifications)
 │
 ├── fastfetch/
 │   └── .config/fastfetch/
@@ -34,7 +62,7 @@ dotfiles/
 │       └── scripts/
 │           ├── wall-picker.sh            # Opens/closes the wallpaper picker (SUPER+W)
 │           ├── dashboard.sh              # Opens/closes the center dashboard (SUPER+D or the waybar clock)
-│           ├── hub.sh                    # Opens/closes the resident screens: launcher (SUPER+Space) and overview (SUPER+Tab)
+│           ├── hub.sh                    # Opens/closes the resident screens: launcher, overview, notifications
 │           ├── set-wallpaper.sh          # Sets wallpaper + records it in ~/.cache/current-wallpaper
 │           ├── apply-theme.sh            # Dark GTK/Qt, Tela-dark icons, Bibata cursor (runs at login)
 │           ├── osd.sh                    # Volume/brightness keys + dunst progress popup
@@ -58,7 +86,7 @@ dotfiles/
 │   └── .config/quickshell/
 │       ├── wall-picker/shell.qml         # Wallpaper picker: slanted image strip (SUPER+W)
 │       ├── dashboard/                    # Clock, music, calendar, volume, brightness, system meters (QML)
-│       ├── hub/                          # Resident process: Launcher.qml (SUPER+Space / SUPER+R), Overview.qml (SUPER+Tab)
+│       ├── hub/                          # Resident process: Notifications.qml (SUPER+N), Launcher.qml (SUPER+Space), Overview.qml (SUPER+Tab)
 │       ├── power-menu/shell.qml          # Lock / sleep / shut down / reboot / log out (SUPER+Escape)
 │       └── net-panel/                    # Wi-Fi + Bluetooth glass panel (click the waybar icons; QML)
 │       ├── shell.qml                     # Window, open/close animation, `panel toggle` IPC
@@ -164,7 +192,7 @@ sudo pacman -S --needed \
 | `hypridle` / `hyprlock` | Idle timeout handling and lock screen |
 | `waybar` | Status bar |
 | `rofi` | Theme menu, clipboard history, project picker, and the fallback app launcher |
-| `dunst` | Notification daemon |
+| `dunst` | Fallback notification daemon, used only if the Quickshell hub is down |
 | `fastfetch` | Terminal system info banner |
 | `ghostty` | Terminal emulator |
 | `zsh` + `zsh-autosuggestions` + `zsh-syntax-highlighting` | Shell and plugins used in `.zshrc` |
@@ -188,7 +216,7 @@ sudo pacman -S --needed \
 | `wireplumber` | Provides `wpctl`, used for volume keybinds |
 | `pavucontrol` | Audio mixer (opened from the waybar pulseaudio module) |
 | `networkmanager` | Provides `nmcli`, used by the network module |
-| `quickshell` | App launcher, workspace overview, wallpaper picker, center dashboard, power menu and Wi-Fi + Bluetooth panel in `quickshell/` (the launcher and overview share one process that waits hidden from login; the rest start on demand and quit when closed) |
+| `quickshell` | App launcher, workspace overview, wallpaper picker, center dashboard, power menu and Wi-Fi + Bluetooth panel in `quickshell/` (notifications, launcher and overview share one process that waits hidden from login; the rest start on demand and quit when closed) |
 | `upower` | Battery meter in the dashboard |
 | `blueman` + `bluez-utils` | Bluetooth pairing prompts (`blueman-applet`), advanced manager, `bluetoothctl` |
 | `network-manager-applet` + `nm-connection-editor` | Password prompts (`nm-applet`) and advanced connection settings |
