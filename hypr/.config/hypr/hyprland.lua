@@ -109,7 +109,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("fcitx5 -d")
 end)
 
--- quickshell nằm ẩn sẵn: thông báo, trình mở app, tổng quan workspace.
+-- quickshell nằm ẩn sẵn: thông báo, trình mở app, tổng quan workspace, bảng chọn hình nền.
 -- Chạy sớm để giữ D-Bus notifications, không để plasma / dunst chiếm
 hl.on("hyprland.start", function()
     hl.exec_cmd("qs -c hub -n -d")
@@ -409,7 +409,7 @@ hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = 1 }))
 hl.bind("SUPER + L", hl.dsp.exec_cmd("loginctl lock-session")) -- qua hypridle → không bao giờ chạy 2 hyprlock
 -- 5 thẻ 180px giữa màn hình: lề trái/phải = (1920 - 5*180 - 4*16) / 2
 hl.bind("SUPER + Escape", hl.dsp.exec_cmd("~/.config/hypr/scripts/power-menu.sh"))
-hl.bind("SUPER + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wall-picker.sh"))
+hl.bind("SUPER + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh wallpaper"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("~/.config/hypr/scripts/dashboard.sh")) -- bảng điều khiển trung tâm
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh overview")) -- tổng quan workspace
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(menu)) -- "Space + F" cũ bị Hyprland hiểu thành phím F trơn

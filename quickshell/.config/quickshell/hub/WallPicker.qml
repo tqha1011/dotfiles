@@ -1,19 +1,20 @@
 // Bảng chọn hình nền: dải ảnh cắt nghiêng, ảnh đang chọn bung rộng ra.
-//   đóng/mở:   ~/.config/hypr/scripts/wall-picker.sh   (SUPER+W)
-// Chạy theo yêu cầu như net-panel: đóng xong là thoát, không chiếm RAM lúc không dùng.
+//   đóng/mở:   ~/.config/hypr/scripts/hub.sh wallpaper   (SUPER+W)
+// Nằm trong tiến trình chạy ngầm để bấm là hiện; đóng xong thì bỏ danh sách ảnh để trả RAM.
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 
-ShellRoot {
+Scope {
     id: root
 
     property bool opened: false // cửa sổ đang mở
     property bool shown: false  // danh sách đã đọc xong, chạy animation hiện ra
     property bool loaded: false
     property var files: []
+    property var thumbs: ({}) // đường dẫn ảnh gốc → ảnh thu nhỏ còn mới
     property string currentPath: ""
     property int index: 0
 
@@ -24,8 +25,6 @@ ShellRoot {
     readonly property color fgDim: tokens.fg_dim ?? "#a9b1d6"
     readonly property color accent: tokens.accent ?? "#7aa2f7"
     readonly property string mono: "JetBrainsMono Nerd Font"
-
-    Component.onCompleted: show()
 
     function show() {
         const focused = Hyprland.focusedMonitor?.name;
@@ -66,7 +65,7 @@ ShellRoot {
         return "file://" + path.split("/").map(encodeURIComponent).join("/");
     }
 
-    // Dòng đầu là wallpaper hiện tại, các dòng sau là ảnh trong thư mục (xếp theo tên)
+    // Dòng đầu là wallpaper hiện tại, các dòng sau là "ảnh gốc <tab> ảnh thu nhỏ (nếu có)", xếp theo tên
     Process {
         id: lister
 
@@ -74,14 +73,24 @@ ShellRoot {
             readlink -e "$HOME/.cache/current-wallpaper" || echo
             shopt -s nullglob nocaseglob
             for f in "$HOME"/.local/share/wallpapers/*.{jpg,jpeg,png,webp}; do
-                printf '%s\\t%s\\n' "\${f##*/}" "$(realpath "$f")"
-            done | sort -f | cut -f2-
+                t="$HOME/.cache/wall-picker/\${f##*/}.jpg"
+                [[ -e $t && ! $f -nt $t ]] || t=
+                printf '%s\\t%s\\t%s\\n' "\${f##*/}" "$(realpath "$f")" "$t"
+            done | sort -f | cut -f2,3
         `]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.split("\n");
                 root.currentPath = lines.shift() ?? "";
-                const list = lines.filter(l => l !== "");
+                const pairs = lines.filter(l => l !== "").map(l => l.split("\t"));
+                const list = pairs.map(p => p[0]);
+                const found = {}; // QML không có Object.fromEntries
+                for (const p of pairs)
+                    if (p[1])
+                        found[p[0]] = p[1];
+                root.thumbs = found;
+                // ảnh chưa có bản thu nhỏ thì lần này dùng ảnh gốc, tạo ngầm cho lần sau
+                Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/wall-thumbs.sh"]);
                 root.index = Math.max(0, list.indexOf(root.currentPath));
                 root.files = list;
                 root.loaded = true;
@@ -93,6 +102,8 @@ ShellRoot {
     FileView {
         path: Quickshell.env("HOME") + "/.cache/theme/palette.json"
         blockLoading: true
+        watchChanges: true // tiến trình sống lâu: đổi theme-mode phải đổi màu theo
+        onFileChanged: reload()
         onLoaded: {
             try {
                 root.tokens = JSON.parse(text());
@@ -102,15 +113,15 @@ ShellRoot {
         }
     }
 
-    // Trễ hơn animation đóng
+    // Trễ hơn animation đóng: hủy các lát để không giữ ảnh trong RAM
     Timer {
         interval: 400
-        running: !root.opened
-        onTriggered: Qt.quit()
+        running: !root.opened && root.files.length > 0
+        onTriggered: root.files = []
     }
 
     IpcHandler {
-        target: "picker"
+        target: "wallpaper"
 
         function toggle(): void {
             if (root.opened)
@@ -329,10 +340,11 @@ ShellRoot {
                                     x: (slant.width - width) / 2
                                     width: strip.wide + strip.lean * strip.tall
                                     height: strip.tall
-                                    source: Math.abs(slice.offset) <= 9 ? root.fileUrl(slice.modelData) : ""
+                                    source: Math.abs(slice.offset) <= 9 ? root.fileUrl(root.thumbs[slice.modelData] ?? slice.modelData) : ""
                                     sourceSize: Qt.size(width, height)
                                     fillMode: Image.PreserveAspectCrop
                                     asynchronous: true
+                                    cache: false // ảnh thu nhỏ đọc rất nhanh, và file cùng tên có thể đã đổi
                                     smooth: true
                                     transform: Matrix4x4 {
                                         matrix: Qt.matrix4x4(1, strip.lean, 0, -strip.lean * strip.tall / 2,

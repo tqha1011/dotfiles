@@ -60,9 +60,9 @@ dotfiles/
 │       ├── hyprlock.conf                 # Lock screen (blurred current wallpaper, avatar from ~/.face)
 │       ├── hyprlock/wallpapers/          # Old lock screen background (unused)
 │       └── scripts/
-│           ├── wall-picker.sh            # Opens/closes the wallpaper picker (SUPER+W)
+│           ├── wall-thumbs.sh            # Thumbnails for the picker, cached in ~/.cache/wall-picker
 │           ├── dashboard.sh              # Opens/closes the center dashboard (SUPER+D or the waybar clock)
-│           ├── hub.sh                    # Opens/closes the resident screens: launcher, overview, notifications
+│           ├── hub.sh                    # Opens/closes the resident screens: launcher, overview, notifications, wallpaper
 │           ├── set-wallpaper.sh          # Sets wallpaper + records it in ~/.cache/current-wallpaper
 │           ├── apply-theme.sh            # Dark GTK/Qt, Tela-dark icons, Bibata cursor (runs at login)
 │           ├── osd.sh                    # Volume/brightness keys + dunst progress popup
@@ -84,9 +84,8 @@ dotfiles/
 │
 ├── quickshell/
 │   └── .config/quickshell/
-│       ├── wall-picker/shell.qml         # Wallpaper picker: slanted image strip (SUPER+W)
 │       ├── dashboard/                    # Clock, music, calendar, volume, brightness, system meters (QML)
-│       ├── hub/                          # Resident process: Notifications.qml (SUPER+N), Launcher.qml (SUPER+Space), Overview.qml (SUPER+Tab)
+│       ├── hub/                          # Resident process: Notifications (SUPER+N), Launcher (SUPER+Space), Overview (SUPER+Tab), WallPicker (SUPER+W)
 │       ├── power-menu/shell.qml          # Lock / sleep / shut down / reboot / log out (SUPER+Escape)
 │       └── net-panel/                    # Wi-Fi + Bluetooth glass panel (click the waybar icons; QML)
 │       ├── shell.qml                     # Window, open/close animation, `panel toggle` IPC
@@ -216,11 +215,11 @@ sudo pacman -S --needed \
 | `wireplumber` | Provides `wpctl`, used for volume keybinds |
 | `pavucontrol` | Audio mixer (opened from the waybar pulseaudio module) |
 | `networkmanager` | Provides `nmcli`, used by the network module |
-| `quickshell` | App launcher, workspace overview, wallpaper picker, center dashboard, power menu and Wi-Fi + Bluetooth panel in `quickshell/` (notifications, launcher and overview share one process that waits hidden from login; the rest start on demand and quit when closed) |
+| `quickshell` | App launcher, workspace overview, wallpaper picker, center dashboard, power menu and Wi-Fi + Bluetooth panel in `quickshell/` (notifications, launcher, overview and wallpaper picker share one process that waits hidden from login; the rest start on demand and quit when closed) |
 | `upower` | Battery meter in the dashboard |
 | `blueman` + `bluez-utils` | Bluetooth pairing prompts (`blueman-applet`), advanced manager, `bluetoothctl` |
 | `network-manager-applet` + `nm-connection-editor` | Password prompts (`nm-applet`) and advanced connection settings |
-| `imagemagick` | Provides `magick`, used to render the color picker swatch |
+| `imagemagick` | Provides `magick`, used to render the color picker swatch and the wallpaper picker thumbnails |
 | `ttf-jetbrains-mono-nerd` | Nerd Font used across waybar, rofi, ghostty |
 | `otf-font-awesome` | Icon glyphs used by waybar |
 | `awww` | Wallpaper daemon (autostarted in `hyprland.lua`, sets/transitions wallpapers) |
