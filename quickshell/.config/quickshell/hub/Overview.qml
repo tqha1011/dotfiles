@@ -67,7 +67,7 @@ Scope {
     function moveWindow(address, workspace) {
         Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.window.move({ workspace = ${workspace}, follow = false, window = "address:${address}" })`]);
         selected = workspace;
-        reload.start();
+        requery.start();
     }
 
     function step(delta) {
@@ -153,7 +153,7 @@ Scope {
     }
 
     Timer {
-        id: reload
+        id: requery // đừng đặt là "reload": che mất hàm reload() của FileView bên trên
 
         interval: 150
         onTriggered: {
