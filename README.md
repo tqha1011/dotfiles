@@ -58,7 +58,8 @@ dotfiles/
 │   └── .config/hypr/
 │       ├── hyprland.lua                  # Main Hyprland compositor config (Lua)
 │       ├── hypridle.conf                 # Idle/lock/suspend timers
-│       ├── hyprlock.conf                 # Lock screen (blurred current wallpaper, avatar from ~/.face)
+│       ├── hyprlock.conf                 # Lock screen (clear wallpaper, left-aligned stacked clock, avatar from ~/.face)
+│       ├── lock-shade.png                # Left-to-right shade behind the lock screen text
 │       ├── hyprlock/wallpapers/          # Old lock screen background (unused)
 │       └── scripts/
 │           ├── wall-thumbs.sh            # Thumbnails for the picker, cached in ~/.cache/wall-picker
@@ -111,7 +112,7 @@ dotfiles/
 │
 ├── sddm/                                 # NOT a stow package — login screen theme, installed with sudo
 │   ├── install.sh                        # sudo ./sddm/install.sh
-│   └── tokyonight/                       # Qt6 QML theme matching hyprlock
+│   └── tokyonight/                       # Qt6 QML theme matching hyprlock (install.sh also copies the current wallpaper)
 │
 ├── plymouth/                             # NOT a stow package — boot splash, sudo ./plymouth/install.sh
 │   ├── install.sh / uninstall.sh
@@ -270,7 +271,7 @@ stow hypr waybar rofi dunst fastfetch ghostty waypaper zsh assets theme atuin ze
 Login screen (SDDM) theme, outside `$HOME` so it needs root:
 
 ```bash
-sudo ./sddm/install.sh
+sudo ./sddm/install.sh   # run again to carry a new wallpaper over to the login screen
 ```
 
 Boot splash (Plymouth): backs up `/etc/kernel/cmdline`, adds `quiet splash` and the dracut module, then rebuilds the initramfs. `uninstall.sh` reverts all of it.
