@@ -1,6 +1,0 @@
-/* Menu chọn bảng màu (hypr/scripts/theme-picker.sh) — kế thừa clipboard.rasi, hẹp hơn */
-@import "clipboard.rasi"
-
-window {
-    width: 420px;
-}

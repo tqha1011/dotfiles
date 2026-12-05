@@ -427,14 +427,14 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc -c hub call notificat
 hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd("qs ipc -c hub call notifications dnd")) -- bật/tắt chế độ không làm phiền
 
 -- Tiện ích: lịch sử clipboard, hút màu
-hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/clipboard.sh"))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh clipboard"))
 -- Dự án trong ~/Code: SUPER+O mở terminal + zellij, SUPER+SHIFT+O mở bằng IDE
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/project-picker.sh"))
-hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/project-picker.sh ide"))
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh projects"))
+hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh ide"))
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("~/.config/hypr/scripts/colorpick.sh"))
 
 -- Bảng màu: SUPER+T chọn từ menu, SUPER+SHIFT+T đổi qua lại bộ màu cố định ↔ theo wallpaper
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme-picker.sh"))
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh themes"))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme-mode toggle"))
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----

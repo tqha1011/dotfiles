@@ -1,6 +1,5 @@
-/* Launcher (SUPER+R / SUPER+Space) — khối kính bo tròn, ô tìm kiếm và dòng đang chọn là viên thuốc
- * (cùng chất liệu với waybar). Màu: shared/colors.rasi do theme-render.py sinh ra.
- * clipboard.rasi kế thừa file này. */
+/* Rofi dự phòng: chỉ dùng khi Quickshell hỏng (hypr/scripts/hub.sh) — khối kính bo tròn, ô tìm kiếm và dòng đang chọn là viên thuốc
+ * (cùng chất liệu với waybar). Màu: shared/colors.rasi do theme-render.py sinh ra. */
 
 configuration {
     modi:                  "drun,run,window,filebrowser";
