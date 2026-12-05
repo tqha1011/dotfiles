@@ -1,4 +1,4 @@
-// Bảng chọn hình nền: dải ảnh cắt nghiêng, ảnh đang chọn bung rộng ra.
+// Bảng chọn hình nền: dải ảnh cắt nghiêng, ảnh đang chọn bung rộng ra. Gõ chữ để lọc theo tên file.
 //   đóng/mở:   ~/.config/hypr/scripts/hub.sh wallpaper   (SUPER+W)
 // Nằm trong tiến trình chạy ngầm để bấm là hiện; đóng xong thì bỏ danh sách ảnh để trả RAM.
 import QtQuick
@@ -16,7 +16,21 @@ Scope {
     property var files: []
     property var thumbs: ({}) // đường dẫn ảnh gốc → ảnh thu nhỏ còn mới
     property string currentPath: ""
-    property int index: 0
+    property int index: 0 // vị trí trong matches
+    property string query: ""
+    property string anchor: "" // tấm trỏ gần nhất, để gõ nhầm rồi xóa vẫn về đúng chỗ
+
+    // Ảnh khớp mọi từ đã gõ; place: đường dẫn → vị trí trong danh sách đang hiện
+    readonly property var matches: {
+        const words = query.toLowerCase().split(" ").filter(w => w !== "");
+        return words.length === 0 ? files : files.filter(f => words.every(w => prettyName(f).toLowerCase().includes(w)));
+    }
+    readonly property var place: {
+        const map = {};
+        matches.forEach((f, i) => map[f] = i);
+        return map;
+    }
+    readonly property string chosen: matches[index] ?? ""
 
     // Màu theo bảng màu hiện tại (theme-render.py ghi), dự phòng TokyoNight
     property var tokens: ({})
@@ -31,6 +45,8 @@ Scope {
         window.screen = Quickshell.screens.find(s => s.name === focused) ?? Quickshell.screens[0];
         shown = false;
         loaded = false;
+        query = "";
+        anchor = "";
         files = [];
         opened = true;
         lister.running = true;
@@ -46,13 +62,21 @@ Scope {
     }
 
     function select(i) {
-        index = Math.max(0, Math.min(files.length - 1, i));
+        index = Math.max(0, Math.min(matches.length - 1, i));
+    }
+
+    // Đổi bộ lọc: giữ tấm đang trỏ nếu nó vẫn khớp, không thì về tấm đầu
+    function filter(text) {
+        if (chosen !== "")
+            anchor = chosen;
+        query = text;
+        index = Math.max(0, matches.indexOf(anchor));
     }
 
     function apply() {
-        if (!opened || files.length === 0)
+        if (!opened || chosen === "")
             return;
-        Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/set-wallpaper.sh", files[index]]);
+        Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/set-wallpaper.sh", chosen]);
         hide();
     }
 
@@ -162,44 +186,39 @@ Scope {
                 }
             }
 
+            // Chữ gõ vào là bộ lọc, nên điều khiển dùng phím mũi tên / Ctrl
             Keys.onPressed: event => {
+                const ctrl = event.modifiers & Qt.ControlModifier;
                 event.accepted = true;
-                switch (event.key) {
-                case Qt.Key_Left:
-                case Qt.Key_H:
+                if (event.key === Qt.Key_Left || (ctrl && event.key === Qt.Key_H))
                     root.move(-1);
-                    break;
-                case Qt.Key_Right:
-                case Qt.Key_L:
+                else if (event.key === Qt.Key_Right || event.key === Qt.Key_Tab || (ctrl && event.key === Qt.Key_L))
                     root.move(1);
-                    break;
-                case Qt.Key_PageUp:
+                else if (event.key === Qt.Key_PageUp)
                     root.move(-5);
-                    break;
-                case Qt.Key_PageDown:
+                else if (event.key === Qt.Key_PageDown)
                     root.move(5);
-                    break;
-                case Qt.Key_Home:
+                else if (event.key === Qt.Key_Home)
                     root.select(0);
-                    break;
-                case Qt.Key_End:
-                    root.select(root.files.length - 1);
-                    break;
-                case Qt.Key_R:
-                    root.select(Math.floor(Math.random() * root.files.length));
-                    break;
-                case Qt.Key_Return:
-                case Qt.Key_Enter:
-                case Qt.Key_Space:
+                else if (event.key === Qt.Key_End)
+                    root.select(root.matches.length - 1);
+                else if (ctrl && event.key === Qt.Key_R)
+                    root.select(Math.floor(Math.random() * root.matches.length));
+                else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || (event.key === Qt.Key_Space && root.query === ""))
                     root.apply();
-                    break;
-                case Qt.Key_Escape:
-                case Qt.Key_Q:
-                    root.hide();
-                    break;
-                default:
+                else if (event.key === Qt.Key_Escape) {
+                    if (root.query !== "")
+                        root.filter(""); // Esc lần đầu xóa bộ lọc, lần nữa mới đóng
+                    else
+                        root.hide();
+                } else if (ctrl && (event.key === Qt.Key_U || event.key === Qt.Key_Backspace))
+                    root.filter("");
+                else if (event.key === Qt.Key_Backspace)
+                    root.filter(root.query.slice(0, -1));
+                else if (!ctrl && !(event.modifiers & Qt.AltModifier) && event.text.length === 1 && event.text >= " ")
+                    root.filter(root.query + event.text);
+                else
                     event.accepted = false;
-                }
             }
 
             Rectangle {
@@ -252,7 +271,9 @@ Scope {
                         required property int index
                         required property string modelData
 
-                        readonly property int offset: index - root.index
+                        readonly property int position: root.place[modelData] ?? -1 // -1: bị lọc ra
+                        readonly property bool matched: position >= 0
+                        readonly property int offset: matched ? position - root.index : 40
                         readonly property bool selected: offset === 0
                         readonly property real leftEdge: (strip.width - strip.wide) / 2
                         property real reveal: 0
@@ -264,7 +285,7 @@ Scope {
                         width: selected ? strip.wide : strip.narrow
                         height: strip.tall
                         opacity: reveal
-                        visible: x < strip.width + 300 && x + width > -300
+                        visible: matched && x < strip.width + 300 && x + width > -300
 
                         // x và width dùng chung một đường cong nên khoảng cách giữa các lát luôn đều
                         Behavior on x {
@@ -386,12 +407,47 @@ Scope {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: slice.selected ? root.apply() : root.select(slice.index)
+                                    onClicked: slice.selected ? root.apply() : root.select(slice.position)
                                     onWheel: wheel => wheel.accepted = false
                                 }
                             }
                         }
                     }
+                }
+            }
+
+            Rectangle {
+                anchors {
+                    bottom: strip.top
+                    bottomMargin: 30
+                    horizontalCenter: parent.horizontalCenter
+                }
+                visible: root.shown
+                width: 380
+                height: 46
+                radius: 23
+                color: Qt.alpha(root.fg, 0.08)
+                border.width: 1
+                border.color: Qt.alpha(root.query === "" ? root.fg : root.accent, root.query === "" ? 0.14 : 0.8)
+
+                Text {
+                    x: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: String.fromCodePoint(0xF0349)
+                    color: root.accent
+                    font.family: "JetBrainsMono Nerd Font Propo"
+                    font.pixelSize: 18
+                }
+                Text {
+                    x: 48
+                    width: parent.width - 66
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.query === "" ? "Gõ để lọc: goku, car, aurora…" : root.query + "▏"
+                    textFormat: Text.PlainText
+                    elide: Text.ElideLeft
+                    color: root.query === "" ? Qt.alpha(root.fgDim, 0.6) : root.fg
+                    font.family: root.mono
+                    font.pixelSize: 15
                 }
             }
 
@@ -402,11 +458,11 @@ Scope {
                     horizontalCenter: parent.horizontalCenter
                 }
                 spacing: 8
-                visible: root.shown && root.files.length > 0
+                visible: root.shown && root.chosen !== ""
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: root.files.length > 0 ? root.prettyName(root.files[root.index]) : ""
+                    text: root.chosen !== "" ? root.prettyName(root.chosen) : ""
                     textFormat: Text.PlainText // tên file là dữ liệu bên ngoài
                     color: root.fg
                     font.family: root.mono
@@ -415,8 +471,8 @@ Scope {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: `${root.index + 1} / ${root.files.length}` + (root.files[root.index] === root.currentPath ? ", đang dùng" : "")
-                    color: root.files[root.index] === root.currentPath ? root.accent : root.fgDim
+                    text: `${root.index + 1} / ${root.matches.length}` + (root.chosen === root.currentPath ? ", đang dùng" : "")
+                    color: root.chosen === root.currentPath ? root.accent : root.fgDim
                     font.family: root.mono
                     font.pixelSize: 13
                 }
@@ -428,7 +484,7 @@ Scope {
                     bottomMargin: 36
                     horizontalCenter: parent.horizontalCenter
                 }
-                text: "← → chọn     Enter đặt hình     R ngẫu nhiên     Esc đóng"
+                text: "gõ để lọc     ← → chọn     Enter đặt hình     Ctrl+R ngẫu nhiên     Esc xóa lọc / đóng"
                 color: Qt.alpha(root.fgDim, 0.7)
                 font.family: root.mono
                 font.pixelSize: 12
@@ -436,8 +492,8 @@ Scope {
 
             Text {
                 anchors.centerIn: parent
-                visible: root.loaded && root.files.length === 0
-                text: "Chưa có ảnh nào. Thêm ảnh vào ~/.local/share/wallpapers rồi mở lại."
+                visible: root.loaded && root.matches.length === 0
+                text: root.files.length === 0 ? "Chưa có ảnh nào. Thêm ảnh vào ~/.local/share/wallpapers rồi mở lại." : "Không có ảnh nào khớp. Xóa bớt chữ hoặc bấm Esc."
                 color: root.fg
                 font.family: root.mono
                 font.pixelSize: 15
