@@ -169,7 +169,7 @@ hl.config({
         gaps_in          = 5,
         gaps_out         = 20,
 
-        border_size      = 1,
+        border_size      = 2, -- đủ dày để thấy gradient quét khi mở
 
         col              = {
             active_border   = { colors = theme.active, angle = 45 }, -- accent → accent2 (theme-mode)
@@ -231,15 +231,19 @@ hl.curve("bounce", { type = "bezier", points = { { 0.34, 1.4 }, { 0.64, 1 } } })
 
 -- Default springs
 hl.curve("bouncy", { type = "spring", mass = 1, stiffness = 260, dampening = 22 })
+-- Cửa sổ app: lao ra nhanh rồi hãm rất êm, không nảy
+hl.curve("glide", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
 hl.curve("easy", { type = "spring", mass = 1, stiffness = 238.1191, dampening = 24.21279333 })
 
 hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
 hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "bouncy", style = "popin 85%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.6, bezier = "easeInQuart", style = "popin 85%" }) -- đối xứng với windowsIn
-hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
+hl.animation({ leaf = "windows", enabled = true, speed = 4.5, bezier = "glide" }) -- cửa sổ khác dạt chỗ cùng nhịp
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 5, bezier = "glide", style = "popin 75%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.2, bezier = "easeInQuart", style = "popin 80%" })
+hl.animation({ leaf = "fadeIn", enabled = true, speed = 3.5, bezier = "easeOutQuint" })
+-- Viền gradient quét đúng một vòng khi cửa sổ mở ("once": không chạy liên tục nên không tốn pin)
+hl.animation({ leaf = "borderangle", enabled = true, speed = 12, bezier = "easeOutQuint", style = "once" })
+hl.animation({ leaf = "fadeOut", enabled = true, speed = 2.2, bezier = "easeInQuart" }) -- mờ cùng nhịp thu nhỏ, để kịp thấy
 hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
 hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
 hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "bounce", style = "fade" })
