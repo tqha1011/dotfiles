@@ -104,7 +104,8 @@ dotfiles/
 │       ├── config.jsonc                  # Bar modules layout
 │       ├── style.css                     # Bar styling
 │       └── scripts/
-│           └── ram.sh                    # RAM module: usage + top memory users in the tooltip
+│           ├── ram.sh                    # RAM module: usage + top memory users in the tooltip
+│           └── data.sh                   # Data module: today's wlan0 traffic from vnstat, last 7 days in the tooltip
 │
 ├── waypaper/
 │   └── .config/waypaper/
@@ -176,7 +177,7 @@ sudo pacman -S --needed \
   stow zsh zsh-autosuggestions zsh-syntax-highlighting starship \
   fzf fd eza bat zoxide atuin zellij yazi btop lazygit git-delta \
   direnv xh lazydocker pgcli tailspin \
-  brightnessctl playerctl wireplumber pavucontrol networkmanager \
+  brightnessctl playerctl wireplumber pavucontrol networkmanager vnstat \
   imagemagick ttf-jetbrains-mono-nerd otf-font-awesome \
   awww hyprshot grim slurp wl-clipboard libnotify \
   cliphist hyprsunset hyprpicker matugen \
@@ -213,6 +214,7 @@ sudo pacman -S --needed \
 | `wireplumber` | Provides `wpctl`, used for volume keybinds |
 | `pavucontrol` | Audio mixer (opened from the waybar pulseaudio module) |
 | `networkmanager` | Provides `nmcli`, used by the network module |
+| `vnstat` | Traffic history for the waybar data module (shows how much a phone hotspot has used). Enable it with `sudo systemctl enable --now vnstat` |
 | `quickshell` | App launcher, workspace overview, wallpaper picker, center dashboard, power menu and Wi-Fi + Bluetooth panel in `quickshell/` (notifications, launcher, overview and wallpaper picker share one process that waits hidden from login; the rest start on demand and quit when closed) |
 | `upower` | Battery meter in the dashboard |
 | `blueman` + `bluez-utils` | Bluetooth pairing prompts (`blueman-applet`), advanced manager, `bluetoothctl` |

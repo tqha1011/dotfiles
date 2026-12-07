@@ -87,7 +87,14 @@
   // Wi-Fi + Bluetooth chung một viên
   "group/connect": {
     "orientation": "inherit",
-    "modules": ["network", "bluetooth"],
+    "modules": ["network", "custom/data", "bluetooth"],
+  },
+  // Lưu lượng wlan0 hôm nay (vnstat); rê chuột xem 7 ngày, bấm mở vnstat
+  "custom/data": {
+    "exec": "~/.config/waybar/scripts/data.sh",
+    "return-type": "json",
+    "interval": 60,
+    "on-click": "ghostty --class=floating.btop -e sh -c 'vnstat -i wlan0 -d; vnstat -i wlan0 -h; read _'",
   },
 
   // Drawer: hover vào icon loa thì slider trượt ra

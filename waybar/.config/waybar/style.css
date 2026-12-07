@@ -131,6 +131,7 @@ window#waybar.empty #window {
 #custom-ram,
 #pulseaudio,
 #network,
+#custom-data,
 #bluetooth,
 #custom-power,
 #custom-quit,
@@ -148,6 +149,7 @@ window#waybar.empty #window {
 #custom-ram:hover,
 #pulseaudio:hover,
 #network:hover,
+#custom-data:hover,
 #bluetooth:hover,
 #custom-power:hover,
 #custom-quit:hover,
@@ -165,12 +167,14 @@ window#waybar.empty #window {
 
 #cpu.warning,
 #custom-ram.warning,
+#custom-data.warning,
 #battery.warning:not(.charging) {
   color: @yellow;
 }
 
 #cpu.critical,
 #custom-ram.critical,
+#custom-data.critical,
 #network.disconnected {
   color: @red;
 }
