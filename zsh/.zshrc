@@ -103,3 +103,4 @@ zle -N zle-line-finish _tp_line_finish
 # Hàm và alias cho công việc dev: ~/.config/zsh/*.zsh (nav: pj/zp/o/ff/rgf, dev: git/gh/docker/ports/pg, notify: báo lệnh dài).
 # Nạp cuối cùng để notify.zsh đăng ký precmd sau starship (cần STARSHIP_CMD_STATUS).
 for _f in ~/.config/zsh/*.zsh(N); do source "$_f"; done; unset _f
+export EDITOR=nano
