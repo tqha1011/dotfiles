@@ -30,7 +30,7 @@ Floating glass bar and cards, with a launcher, workspace overview, notification 
 | `SUPER+X` / `Ctrl-E` in a terminal | Scripts and scheduled jobs: card / fzf screen (needs `scripts`, see below) |
 | `SUPER+L` / `SUPER+Escape` | Lock / power menu |
 
-`SUPER+X` and `Ctrl-E` are front ends for the `scripts` command from a separate repo, `devops_playground`. Link it with `ln -s <that repo>/manage/scripts.sh ~/.local/bin/scripts`; without it `Ctrl-E` keeps its usual end-of-line.
+`SUPER+X` and `Ctrl-E` are front ends for the `scripts` command from a separate repo, `devops_playground`. Link it with `ln -s <that repo>/manage/scripts.sh ~/.local/bin/scripts`; without it `Ctrl-E` keeps its usual end-of-line. In the card, the box beside a script says what it does and lists its flags; click one (or `Alt+1`…`9`) and press `Enter` to run with it.
 
 ## Directory tree
 
@@ -88,6 +88,7 @@ dotfiles/
 ├── quickshell/
 │   └── .config/quickshell/
 │       ├── dashboard/                    # Clock, music, calendar, volume, brightness, system meters (QML)
+│       ├── scripts-panel/shell.qml       # Scripts card with flag picker (SUPER+X); front end for the `scripts` command
 │       ├── hub/                          # Resident process: Notifications (SUPER+N), Launcher (SUPER+Space), Overview (SUPER+Tab), WallPicker (SUPER+W)
 │       ├── power-menu/shell.qml          # Lock / sleep / shut down / reboot / log out (SUPER+Escape)
 │       └── net-panel/                    # Wi-Fi + Bluetooth glass panel (click the waybar icons; QML)
@@ -150,6 +151,7 @@ dotfiles/
 │       ├── dev.zsh                       # git, gh, docker, ports, Postgres helpers
 │       ├── cheat.zsh                     # cheat / Ctrl-G: fzf lookup of docker, curl, jq, java/gradle, git and common Linux commands (data in cheatsheet.txt)
 │       ├── cheatsheet.txt                # One entry per line: group :: description :: command
+│       ├── scripts.zsh                   # Ctrl-E: the fzf `scripts` screen in the terminal (only if `scripts` is installed)
 │       └── notify.zsh                    # Desktop notification when a long command finishes unfocused
 │
 ├── .stowrc                               # Stow target defaults to $HOME
@@ -183,7 +185,7 @@ sudo pacman -S --needed \
   direnv xh lazydocker pgcli tailspin \
   brightnessctl playerctl wireplumber pavucontrol networkmanager vnstat \
   imagemagick ttf-jetbrains-mono-nerd otf-font-awesome \
-  awww hyprshot grim slurp wl-clipboard libnotify \
+  awww hyprshot grim slurp wl-clipboard libnotify jq \
   cliphist hyprsunset hyprpicker matugen \
   quickshell upower bluez-utils blueman network-manager-applet nm-connection-editor
 ```
@@ -199,6 +201,7 @@ sudo pacman -S --needed \
 | `ghostty` | Terminal emulator |
 | `zsh` + `zsh-autosuggestions` + `zsh-syntax-highlighting` | Shell and plugins used in `.zshrc` |
 | `starship` | Shell prompt (pill layout, template in `theme/` so it follows the palette) |
+| `jq` | Reads JSON from `hyprctl` and from `scripts json` |
 | `fzf` + `fd` | Fuzzy finder: Ctrl-R / Ctrl-T / Alt-C, colors from the palette |
 | `eza` | `ls` replacement (aliases in `.zshrc`, theme from the palette) |
 | `bat` | `cat` replacement and man pager |
@@ -238,13 +241,14 @@ sudo pacman -S --needed \
 
 ```bash
 yay -S --needed \
-  waypaper brave-bin bibata-cursor-theme-bin
+  waypaper brave-bin google-chrome bibata-cursor-theme-bin
 ```
 
 | Package | Used for |
 | --- | --- |
 | `waypaper` | GUI wallpaper picker (alternative to the rofi script) |
 | `brave-bin` | Browser autostarted on login |
+| `google-chrome` | Second browser for company coding tests that need real Chrome (proctoring, webcam, screen sharing) |
 | `bibata-cursor-theme-bin` | Cursor (Bibata-Modern-Ice) for Hyprland, GTK, Qt and SDDM |
 
 ### posting (installed with `uv`, not a pacman/AUR package)
