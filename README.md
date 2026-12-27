@@ -27,7 +27,10 @@ Floating glass bar and cards, with a launcher, workspace overview, notification 
 | `SUPER+T` / `SUPER+SHIFT+T` | Palette menu with live preview / follow the wallpaper |
 | `SUPER+O` / `SUPER+SHIFT+O` | Open a project in a terminal / IDE |
 | `` SUPER+` `` | Drop-down terminal |
+| `SUPER+X` / `Ctrl-E` in a terminal | Scripts and scheduled jobs: card / fzf screen (needs `scripts`, see below) |
 | `SUPER+L` / `SUPER+Escape` | Lock / power menu |
+
+`SUPER+X` and `Ctrl-E` are front ends for the `scripts` command from a separate repo, `devops_playground`. Link it with `ln -s <that repo>/manage/scripts.sh ~/.local/bin/scripts`; without it `Ctrl-E` keeps its usual end-of-line.
 
 ## Directory tree
 
@@ -70,6 +73,7 @@ dotfiles/
 │           ├── osd.sh                    # Volume/brightness keys + dunst progress popup
 │           ├── lock-info.sh              # Greeting / battery+wifi / weather text for hyprlock
 │           ├── theme-mode                # Palette switch: <preset> | wallpaper (SUPER+SHIFT+T toggles)
+│           ├── scripts-panel.sh          # Opens/closes the scripts card (SUPER+X)
 │           ├── net-panel.sh              # Opens/closes the Wi-Fi + Bluetooth panel (starts on demand)
 │           ├── power-menu.sh             # Opens/closes the power menu (SUPER+Escape and the waybar power icon)
 │           ├── theme-render.py           # Renders palette tokens into every app's color file

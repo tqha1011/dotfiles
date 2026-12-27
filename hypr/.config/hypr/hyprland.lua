@@ -438,6 +438,7 @@ hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.s
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("~/.config/hypr/scripts/colorpick.sh"))
 
 -- Bảng màu: SUPER+T chọn từ menu, SUPER+SHIFT+T đổi qua lại bộ màu cố định ↔ theo wallpaper
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("~/.config/hypr/scripts/scripts-panel.sh")) -- bảng script
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh themes"))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme-mode toggle"))
 --------------------------------
@@ -496,6 +497,8 @@ hl.layer_rule({ name = "dashboard", match = { namespace = "dashboard" }, blur = 
 -- popup và bảng thông báo (tự animate trong QML)
 hl.layer_rule({ name = "notify-popup", match = { namespace = "notify-popup" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 hl.layer_rule({ name = "notify-center", match = { namespace = "notify-center" }, blur = true, ignore_alpha = 0.25, no_anim = true })
+-- bảng script (SUPER+X)
+hl.layer_rule({ name = "scripts-panel", match = { namespace = "scripts-panel" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 -- trình mở app (SUPER+Space)
 hl.layer_rule({ name = "launcher", match = { namespace = "launcher" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 -- tổng quan workspace (SUPER+Tab)
@@ -527,6 +530,16 @@ hl.window_rule({
     size      = "monitor_w*0.7 monitor_h*0.55",
     move      = "monitor_w*0.15 40",
     workspace = "special:term",
+})
+
+-- Cửa sổ chạy script / xem log mở từ bảng script (SUPER+X)
+hl.window_rule({
+    name   = "scripts-term",
+    match  = { class = "^ghostty\\.scripts$" },
+
+    float  = true,
+    size   = "monitor_w*0.6 monitor_h*0.6",
+    center = true,
 })
 
 -- Tiện ích hệ thống: nổi, cỡ vừa, giữa màn hình (thay vì chiếm nửa màn hình)
