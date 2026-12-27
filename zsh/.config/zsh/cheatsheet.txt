@@ -277,6 +277,51 @@ ssh :: Đồng bộ thư mục lên server :: rsync -avzh --progress <thu-muc>/ 
 ssh :: Tạo khoá ssh mới :: ssh-keygen -t ed25519 -C "<email>"
 ssh :: Đưa khoá công khai lên server :: ssh-copy-id <user>@<host>
 
+# ── tmux: session (prefix mặc định là Ctrl-b: nhấn prefix, thả ra, rồi nhấn phím tiếp) ──
+tmux :: Tạo session mới có tên :: tmux new -s <ten>
+tmux :: Danh sách session :: tmux ls
+tmux :: Vào lại session (không tên thì vào session gần nhất) :: tmux attach -t <ten>
+tmux :: Tạo hoặc vào session nếu đã có (hợp để gõ hằng ngày) :: tmux new -A -s <ten>
+tmux :: Thoát ra mà giữ session chạy nền (detach) :: Ctrl-b d
+tmux :: Chuyển nhanh giữa các session :: Ctrl-b s
+tmux :: Tạo session có sẵn 3 pane: một bên trái, hai bên phải (trên/dưới) :: tmux new -s <ten> \; split-window -h \; split-window -v
+tmux :: Đang ở trong tmux: chia thêm pane bằng lệnh (không lồng session) :: tmux split-window -h ; tmux split-window -v
+tmux :: Đang ở trong tmux: tạo session mới rồi nhảy sang (tránh lỗi lồng) :: tmux new -d -s <ten> && tmux switch-client -t <ten>
+tmux :: Cố tình lồng tmux trong tmux (hiếm khi cần) :: TMUX= tmux new -s <ten>
+tmux :: Đổi tên session hiện tại :: Ctrl-b $
+tmux :: Xoá một session :: tmux kill-session -t <ten>
+tmux :: Xoá mọi session và tắt server tmux :: tmux kill-server
+
+# ── tmux: window (tab) và pane (chia khung) ──
+tmux :: Tạo window mới :: Ctrl-b c
+tmux :: Window kế tiếp / trước đó :: Ctrl-b n ; Ctrl-b p
+tmux :: Nhảy tới window số N :: Ctrl-b 0..9
+tmux :: Danh sách window để chọn :: Ctrl-b w
+tmux :: Đổi tên window :: Ctrl-b ,
+tmux :: Đóng window hiện tại (hỏi xác nhận) :: Ctrl-b &
+tmux :: Chia pane trái | phải :: Ctrl-b %
+tmux :: Chia pane trên / dưới :: Ctrl-b "
+tmux :: Chuyển pane theo hướng mũi tên :: Ctrl-b ← ↑ ↓ →
+tmux :: Chuyển sang pane kế tiếp :: Ctrl-b o
+tmux :: Phóng to pane ra toàn màn hình, nhấn lại để thu về (zoom) :: Ctrl-b z
+tmux :: Đóng pane hiện tại (hoặc gõ exit) :: Ctrl-b x
+tmux :: Đổi chỗ các pane (xoay) :: Ctrl-b Ctrl-o
+tmux :: Đổi bố cục các pane (xoay vòng các kiểu có sẵn) :: Ctrl-b Space
+tmux :: Chỉnh cỡ pane: giữ Ctrl-b rồi nhấn mũi tên :: Ctrl-b Ctrl-← ↑ ↓ →
+tmux :: Hiện số của các pane, bấm số để nhảy tới :: Ctrl-b q
+tmux :: Tách pane thành window riêng :: Ctrl-b !
+
+# ── tmux: cuộn, copy, lệnh ──
+tmux :: Vào chế độ cuộn/copy (q để thoát, PgUp/PgDn hoặc ↑↓ để cuộn) :: Ctrl-b [
+tmux :: Trong chế độ copy: tìm kiếm xuống / lên :: Ctrl-s ; Ctrl-r
+tmux :: Trong chế độ copy: bắt đầu chọn, rồi copy (kiểu emacs mặc định) :: Ctrl-Space ; Alt-w
+tmux :: Dán đoạn vừa copy trong tmux :: Ctrl-b ]
+tmux :: Mở dòng lệnh tmux (gõ lệnh như new-window, kill-pane) :: Ctrl-b :
+tmux :: Xem toàn bộ phím tắt đang có :: Ctrl-b ?
+tmux :: Nạp lại config sau khi sửa ~/.tmux.conf :: tmux source-file ~/.tmux.conf
+tmux :: Bật chuột (cuộn, chọn pane, kéo viền) cho lần chạy này :: tmux set -g mouse on
+tmux :: Cấu hình tối thiểu nên có trong ~/.tmux.conf :: printf 'set -g mouse on\nset -g base-index 1\nset -g history-limit 50000\nset -g escape-time 10\n'
+
 # ── linux: mạng ──
 net :: Ping vài lần :: ping -c 4 <host>
 net :: IP công khai của máy :: curl -s ifconfig.me
