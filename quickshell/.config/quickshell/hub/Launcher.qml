@@ -1,7 +1,7 @@
 // Trình mở app kiểu Spotlight: tìm app, nhảy tới app đang mở, tính nhanh, chạy lệnh.
-// Cùng khung này còn là lịch sử clipboard, menu bảng màu và chọn dự án.
-//   đóng/mở:   ~/.config/hypr/scripts/hub.sh <launcher|clipboard|themes|projects|ide>
-//              (SUPER+Space, SUPER+SHIFT+V, SUPER+T, SUPER+O, SUPER+SHIFT+O)
+// Cùng khung này còn là lịch sử clipboard, menu bảng màu, chọn dự án và bảng phím tắt.
+//   đóng/mở:   ~/.config/hypr/scripts/hub.sh <launcher|clipboard|themes|projects|ide|keys>
+//              (SUPER+Space, SUPER+SHIFT+V, SUPER+T, SUPER+O, SUPER+SHIFT+O, SUPER+/)
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -14,7 +14,7 @@ Scope {
     id: root
 
     property bool opened: false
-    property string mode: "launcher" // launcher | clipboard | themes | projects | ide
+    property string mode: "launcher" // launcher | clipboard | themes | projects | ide | keys
     property string query: ""
     property bool wipeArmed: false // chờ bấm lần hai để xóa cả lịch sử clipboard
     property int keepIndex: -1     // giữ vị trí khi danh sách nạp lại sau khi xóa một mục
@@ -27,7 +27,8 @@ Scope {
             clipboard: { glyph: 0xF014C, hint: "Tìm trong clipboard", empty: "Không có mục nào.", keys: "Enter chép     Alt+Delete xóa mục     Alt+Shift+Delete xóa hết" },
             themes: { glyph: 0xF03D8, hint: "Chọn bảng màu", empty: "Không có bộ màu nào khớp.", keys: "↑ ↓ xem thử     Enter áp dụng     Esc đóng" },
             projects: { glyph: 0xF024B, hint: "Mở dự án trong terminal + zellij", empty: "Không thấy dự án nào trong ~/Code.", keys: "Enter terminal     Shift+Enter IDE     Esc đóng" },
-            ide: { glyph: 0xF0A1E, hint: "Mở dự án bằng IDE", empty: "Không thấy dự án nào trong ~/Code.", keys: "Enter IDE     Shift+Enter terminal     Esc đóng" }
+            ide: { glyph: 0xF0A1E, hint: "Mở dự án bằng IDE", empty: "Không thấy dự án nào trong ~/Code.", keys: "Enter IDE     Shift+Enter terminal     Esc đóng" },
+            keys: { glyph: 0xF030C, hint: "Tìm phím tắt", empty: "Không có phím nào khớp.", keys: "Gõ tên việc hoặc tên phím     Esc đóng" }
         })
     readonly property var words: query.trim().toLowerCase().split(/\s+/).filter(w => w !== "")
     // Đang ở menu bảng màu: thẻ tự nhuộm theo dòng đang trỏ để xem thử
@@ -56,7 +57,7 @@ Scope {
         return map;
     }
 
-    readonly property var rows: mode === "clipboard" ? clip.rows(words) : mode === "themes" ? themes.rows(words) : mode === "projects" || mode === "ide" ? projects.rows(words) : appRows()
+    readonly property var rows: mode === "clipboard" ? clip.rows(words) : mode === "themes" ? themes.rows(words) : mode === "projects" || mode === "ide" ? projects.rows(words) : mode === "keys" ? shortcuts.rows(words) : appRows()
 
     function appRows() {
         const q = query.trim();
@@ -134,6 +135,8 @@ Scope {
             clip.refresh();
         else if (name === "themes")
             themes.refresh();
+        else if (name === "keys")
+            shortcuts.refresh();
         else if (name !== "launcher")
             projects.refresh();
         const focused = Hyprland.focusedMonitor?.name;
@@ -291,6 +294,10 @@ Scope {
         id: projects
     }
 
+    KeySource {
+        id: shortcuts
+    }
+
     Process {
         id: mutator
 
@@ -331,6 +338,13 @@ Scope {
 
         function toggle(): void {
             root.open("projects");
+        }
+    }
+    IpcHandler {
+        target: "keys"
+
+        function toggle(): void {
+            root.open("keys");
         }
     }
     IpcHandler {

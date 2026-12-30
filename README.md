@@ -4,7 +4,7 @@ Personal Linux desktop configuration for a Hyprland-based Wayland setup, managed
 
 ![Picking a wallpaper: slanted strip, then a circle that opens from the center](docs/screenshots/wallpaper.webp)
 
-Floating glass bar and cards, with a launcher, workspace overview, notification center, wallpaper picker, dashboard and power menu written in [Quickshell](https://quickshell.org). One palette file colors everything.
+A notch-style bar and floating glass cards, with a launcher, workspace overview, notification center, wallpaper picker, dashboard and power menu written in [Quickshell](https://quickshell.org). One palette file colors everything.
 
 ![Desktop](docs/screenshots/desktop.webp)
 
@@ -29,6 +29,9 @@ Floating glass bar and cards, with a launcher, workspace overview, notification 
 | `` SUPER+` `` | Drop-down terminal |
 | `SUPER+X` / `Ctrl-E` in a terminal | Scripts and scheduled jobs: card / fzf screen (needs `scripts`, see below) |
 | `SUPER+L` / `SUPER+Escape` | Lock / power menu |
+| `SUPER+SHIFT+R` | Record a region (click for the whole screen); press again to stop |
+| `SUPER+SHIFT+X` | Copy the text in a screen region (OCR) |
+| `SUPER+/` | Searchable list of keybindings |
 
 `SUPER+X` and `Ctrl-E` are front ends for the `scripts` command from a separate repo, `devops_playground`. Link it with `ln -s <that repo>/manage/scripts.sh ~/.local/bin/scripts`; without it `Ctrl-E` keeps its usual end-of-line. In the card, the box beside a script says what it does and lists its flags; click one (or `Alt+1`…`9`) and press `Enter` to run with it.
 
@@ -70,6 +73,8 @@ dotfiles/
 │           ├── hub.sh                    # Opens/closes the resident screens: launcher, clipboard, themes, projects, overview, notifications, wallpaper
 │           ├── set-wallpaper.sh          # Sets wallpaper + records it in ~/.cache/current-wallpaper
 │           ├── apply-theme.sh            # Dark GTK/Qt, Tela-dark icons, Bibata cursor (runs at login)
+│           ├── record.sh                 # Screen recording toggle (SUPER+SHIFT+R) + the waybar timer
+│           ├── ocr.sh                    # Screen region → text in the clipboard (SUPER+SHIFT+X)
 │           ├── osd.sh                    # Volume/brightness keys + dunst progress popup
 │           ├── lock-info.sh              # Greeting / battery+wifi / weather text for hyprlock
 │           ├── theme-mode                # Palette switch: <preset> | wallpaper (SUPER+SHIFT+T toggles)
@@ -89,7 +94,7 @@ dotfiles/
 │   └── .config/quickshell/
 │       ├── dashboard/                    # Clock, music, calendar, volume, brightness, system meters (QML)
 │       ├── scripts-panel/shell.qml       # Scripts card with flag picker (SUPER+X); front end for the `scripts` command
-│       ├── hub/                          # Resident process: Notifications (SUPER+N), Launcher (SUPER+Space), Overview (SUPER+Tab), WallPicker (SUPER+W)
+│       ├── hub/                          # Resident process: Notifications (SUPER+N), Launcher (SUPER+Space), Overview (SUPER+Tab), WallPicker (SUPER+W), key list (SUPER+/)
 │       ├── power-menu/shell.qml          # Lock / sleep / shut down / reboot / log out (SUPER+Escape)
 │       └── net-panel/                    # Wi-Fi + Bluetooth glass panel (click the waybar icons; QML)
 │       ├── shell.qml                     # Window, open/close animation, `panel toggle` IPC
@@ -154,6 +159,8 @@ dotfiles/
 │       ├── scripts.zsh                   # Ctrl-E: the fzf `scripts` screen in the terminal (only if `scripts` is installed)
 │       └── notify.zsh                    # Desktop notification when a long command finishes unfocused
 │
+├── install.sh                            # New machine: packages, oh-my-zsh, stow (--dry-run to preview)
+├── packages.txt / packages-aur.txt       # Package lists read by install.sh
 ├── .stowrc                               # Stow target defaults to $HOME
 ├── .vscode/settings.json
 ├── .gitignore
@@ -175,19 +182,10 @@ sudo pacman -S --needed git stow
 
 ### Core desktop (official repos)
 
+The list is in [`packages.txt`](packages.txt); `./install.sh` (below) installs it, or by hand:
+
 ```bash
-sudo pacman -S --needed \
-  hyprland hypridle hyprlock \
-  waybar rofi dunst \
-  fastfetch ghostty \
-  stow zsh zsh-autosuggestions zsh-syntax-highlighting starship \
-  fzf fd eza bat zoxide atuin zellij yazi btop lazygit git-delta \
-  direnv xh lazydocker pgcli tailspin \
-  brightnessctl playerctl wireplumber pavucontrol networkmanager vnstat \
-  imagemagick ttf-jetbrains-mono-nerd otf-font-awesome \
-  awww hyprshot grim slurp wl-clipboard libnotify jq \
-  cliphist hyprsunset hyprpicker matugen \
-  quickshell upower bluez-utils blueman network-manager-applet nm-connection-editor
+sudo pacman -S --needed $(grep -v '^#' packages.txt)
 ```
 
 | Package | Used for |
@@ -236,13 +234,13 @@ sudo pacman -S --needed \
 | `hyprsunset` | Night light, schedule in `hypr/hyprsunset.conf` |
 | `hyprpicker` | Color picker (SUPER+SHIFT+C) |
 | `matugen` | Extracts a palette from the wallpaper for `theme-mode wallpaper` |
+| `wf-recorder` | Screen recording (SUPER+SHIFT+R), saved to `~/Videos/Recordings` |
+| `tesseract` + `tesseract-data-eng` / `-vie` | OCR of a screen region (SUPER+SHIFT+X) |
+| `power-profiles-daemon` | Power profile switch next to the waybar battery. Enable it with `sudo systemctl enable --now power-profiles-daemon` |
 
 ### AUR packages (install with `yay`)
 
-```bash
-yay -S --needed \
-  waypaper brave-bin google-chrome bibata-cursor-theme-bin
-```
+Listed in [`packages-aur.txt`](packages-aur.txt).
 
 | Package | Used for |
 | --- | --- |
@@ -270,7 +268,16 @@ git clone https://github.com/Aloxaf/fzf-tab ~/.oh-my-zsh/custom/plugins/fzf-tab
 
 ## Applying the dotfiles
 
-Clone the repo and stow the packages you want:
+On a fresh machine, one script installs the packages, clones oh-my-zsh and fzf-tab, and stows everything. It stops without changing links if a file is already in the way:
+
+```bash
+git clone <this-repo-url> ~/Code/personal/dotfiles
+cd ~/Code/personal/dotfiles
+./install.sh --dry-run   # see what it would do
+./install.sh
+```
+
+Or clone the repo and stow only the packages you want:
 
 ```bash
 git clone <this-repo-url> ~/Code/personal/dotfiles

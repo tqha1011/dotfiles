@@ -1,0 +1,2 @@
+# Gói AUR (cài bằng yay), install.sh đọc file này.
+waypaper brave-bin google-chrome bibata-cursor-theme-bin

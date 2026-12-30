@@ -1,0 +1,14 @@
+# Gói từ kho chính thức, install.sh đọc file này. Mỗi gói dùng làm gì: xem bảng trong README.
+git stow python
+hyprland hypridle hyprlock
+waybar rofi dunst
+fastfetch ghostty
+zsh zsh-autosuggestions zsh-syntax-highlighting starship
+fzf fd eza bat zoxide atuin zellij yazi btop lazygit git-delta
+direnv xh lazydocker pgcli tailspin
+brightnessctl playerctl wireplumber pavucontrol networkmanager vnstat power-profiles-daemon
+imagemagick ttf-jetbrains-mono-nerd otf-font-awesome
+awww hyprshot grim slurp wl-clipboard libnotify jq
+wf-recorder tesseract tesseract-data-eng tesseract-data-vie
+cliphist hyprsunset hyprpicker matugen
+quickshell upower bluez-utils blueman network-manager-applet nm-connection-editor

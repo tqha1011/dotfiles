@@ -1,19 +1,20 @@
 {
   "layer": "top",
   "reload_style_on_change": true, // tự reload khi style.css / colors.css đổi (thay cho auto-reload.sh cũ)
-  "height": 44, // viên thuốc cao 36 + chỗ cho bóng đổ
-  "margin-top": 8,
-  "margin-left": 16, // + margin 4px của mỗi viên = 20, thẳng mép cửa sổ
+  "height": 44, // khối cao 36 + chỗ cho bóng đổ
+  "margin-top": 0, // khối tai thỏ dính mép trên
+  "margin-left": 16, // + margin 4px của mỗi khối = 20, thẳng mép cửa sổ
   "margin-right": 16,
   "spacing": 0,
   "modules-left": ["hyprland/workspaces", "hyprland/submap"],
   "modules-center": ["hyprland/window"],
   "modules-right": [
+    "custom/record",
     "group/system",
     "group/audio",
     "group/connect",
     "custom/notify",
-    "battery",
+    "group/energy",
     "clock",
     "group/group-power",
   ],
@@ -149,7 +150,34 @@
     "on-click-right": "blueman-manager",
   },
 
+  // Chấm đỏ + thời gian, chỉ hiện khi đang quay (record.sh gửi signal 9 mỗi giây lúc quay)
+  "custom/record": {
+    "exec": "~/.config/hypr/scripts/record.sh status",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 9,
+    "on-click": "~/.config/hypr/scripts/record.sh",
+  },
+
+  // Pin và chế độ nguồn chung một viên; bấm icon bên trái để đổi chế độ
+  "group/energy": {
+    "orientation": "inherit",
+    "modules": ["power-profiles-daemon", "battery"],
+  },
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "tooltip-format": "Chế độ nguồn: {profile}\nBấm để đổi",
+    "format-icons": {
+      "performance": "󰓅",
+      "balanced": "󰾅",
+      "power-saver": "󰌪",
+    },
+  },
+
   "battery": {
+    "events": {
+      "on-discharging-critical": "notify-send -a Pin -u critical -h string:x-dunst-stack-tag:battery 'Pin sắp hết' 'Còn dưới 15%, cắm sạc đi'",
+    },
     "interval": 60,
     "states": {
       "warning": 30,

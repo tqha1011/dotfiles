@@ -1,7 +1,7 @@
 /* Màu: colors.css do hypr/scripts/theme-render.py sinh ra (TokyoNight hoặc theo wallpaper — theme-mode) */
 @import url("colors.css");
 
-/* Phong cách "kính nổi khối": mỗi nhóm là một viên thuốc kính tách rời.
+/* Phong cách "tai thỏ": mỗi nhóm là một khối treo từ mép trên màn hình, phẳng ở trên, bo tròn ở dưới.
  * Hyprland blur phần có alpha > 0.25 (layer rule waybar), nên bóng đổ phải nhạt hơn mức đó.
  * Rê chuột chỉ đổi màu nền / viền, không đổi kích thước: phản hồi tức thì, các viên không xô nhau. */
 
@@ -18,7 +18,7 @@ window#waybar {
   color: @fg;
 }
 
-/* ---- Viên thuốc kính ---- */
+/* ---- Khối tai thỏ ---- */
 
 #workspaces,
 #submap,
@@ -27,35 +27,40 @@ window#waybar {
 #audio,
 #connect,
 #custom-notify,
-#battery,
+#custom-record,
+#energy,
 #clock,
 #group-power {
-  margin: 2px 4px 6px 4px; /* chừa chỗ cho bóng đổ */
+  margin: 0 4px 8px 4px; /* dính mép trên, chừa chỗ cho bóng đổ ở dưới */
   padding: 0 6px;
-  border: 1px solid alpha(@fg, 0.14);
-  border-radius: 99px;
-  background-color: alpha(@bg, 0.76);
-  /* vệt sáng mép trên + bóng mềm */
-  box-shadow: inset 0 1px alpha(white, 0.09), 0 3px 6px alpha(black, 0.18);
-  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+  border: none;
+  border-radius: 0 0 18px 18px;
+  background-color: alpha(@bg, 0.95);
+  box-shadow: 0 3px 6px alpha(black, 0.22);
+  transition: background-color 120ms ease-out;
 }
 
 #custom-notify,
-#battery,
+#custom-record,
 #clock {
   padding: 0 14px;
   font-weight: 600;
+}
+
+#clock {
+  color: @accent;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 #system:hover,
 #audio:hover,
 #connect:hover,
 #custom-notify:hover,
-#battery:hover,
+#energy:hover,
 #clock:hover,
 #group-power:hover {
-  background-color: alpha(@surface, 0.88);
-  border-color: alpha(@accent, 0.6);
+  background-color: alpha(@surface, 0.95);
 }
 
 /* ---- Workspaces: số + icon app, workspace đang đứng là viên gradient ---- */
@@ -104,14 +109,16 @@ window#waybar {
 
 #submap {
   padding: 0 14px;
-  border-color: alpha(@yellow, 0.6);
+  border-bottom: 3px solid @yellow;
   color: @yellow;
 }
 
 /* ---- Tiêu đề cửa sổ ---- */
 
 #window {
-  padding: 0 16px;
+  padding: 0 26px;
+  border-bottom: 3px solid @accent;
+  font-weight: 700;
 }
 
 #window image {
@@ -122,7 +129,7 @@ window#waybar {
 window#waybar.empty #window {
   background-color: transparent;
   border-color: transparent;
-  box-shadow: none;
+  box-shadow: none; /* viền dưới cũng ẩn theo border-color */
 }
 
 /* ---- Mục nằm trong viên gộp (loa, mạng, nguồn) ---- */
@@ -161,6 +168,39 @@ window#waybar.empty #window {
 #network,
 #bluetooth {
   font-size: 15px;
+}
+
+#energy {
+  padding: 0 3px;
+}
+
+#power-profiles-daemon,
+#battery {
+  margin: 4px 0;
+  padding: 0 9px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+#power-profiles-daemon {
+  font-size: 15px;
+}
+
+#power-profiles-daemon:hover {
+  background: alpha(@fg, 0.12);
+}
+
+#power-profiles-daemon.performance {
+  color: @yellow;
+}
+
+#power-profiles-daemon.power-saver {
+  color: @green;
+}
+
+#custom-record.recording {
+  color: @red;
+  border-bottom: 3px solid @red;
 }
 
 /* ---- Trạng thái: màu chỉ xuất hiện khi có điều cần biết ---- */

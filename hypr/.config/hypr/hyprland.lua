@@ -354,93 +354,100 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("ghostty"))
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("ghostty"), { description = "Mở terminal" })
+local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close(), { description = "Đóng cửa sổ" })
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + M",
-    hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
+    hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), { description = "Thoát Hyprland" })
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), { description = "Trình quản lý file" })
+hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Cửa sổ nổi / lát" })
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu), { description = "Mở app, tính nhanh, chạy lệnh" })
+hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Pseudo tile" })
+hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"), { description = "Đổi hướng chia" }) -- dwindle only
 
 -- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
+hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }), { description = "Sang cửa sổ bên trái" })
+hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }), { description = "Sang cửa sổ bên phải" })
+hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }), { description = "Lên cửa sổ trên" })
+hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }), { description = "Xuống cửa sổ dưới" })
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+    hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }),
+        { description = i == 1 and "Sang workspace theo số" or nil })
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }),
+        { description = i == 1 and "Đưa cửa sổ sang workspace theo số" or nil })
 end
 
 -- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
-hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("~/.config/hypr/scripts/dropdown-term.sh"))
+hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"), { description = "Workspace ẩn (scratchpad)" })
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "Đưa cửa sổ vào workspace ẩn" })
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("~/.config/hypr/scripts/dropdown-term.sh"), { description = "Terminal thả từ trên xuống" })
 
 -- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspace kế tiếp" })
+hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), { description = "Workspace trước" })
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Kéo cửa sổ" })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Đổi cỡ cửa sổ" })
 
 -- Laptop multimedia keys for volume and LCD brightness
 -- osd.sh chạy lệnh wpctl/brightnessctl rồi hiện popup có thanh tiến trình (hub/Notifications.qml)
 local osd = "~/.config/hypr/scripts/osd.sh "
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(osd .. "volume-up"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(osd .. "volume-down"), { locked = true, repeating = true })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd(osd .. "volume-mute"), { locked = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(osd .. "mic-mute"), { locked = true })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(osd .. "brightness-up"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(osd .. "brightness-down"), { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(osd .. "volume-up"), { locked = true, repeating = true, description = "Tăng âm lượng" })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(osd .. "volume-down"), { locked = true, repeating = true, description = "Giảm âm lượng" })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd(osd .. "volume-mute"), { locked = true, description = "Tắt / bật tiếng" })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(osd .. "mic-mute"), { locked = true, description = "Tắt / bật mic" })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(osd .. "brightness-up"), { locked = true, repeating = true, description = "Tăng độ sáng" })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(osd .. "brightness-down"), { locked = true, repeating = true, description = "Giảm độ sáng" })
 
 -- Requires playerctl
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true, description = "Bài sau" })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "Phát / dừng nhạc" })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true, description = "Bài trước" })
 
 -- Bind keys
-hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = 1 }))
-hl.bind("SUPER + L", hl.dsp.exec_cmd("loginctl lock-session")) -- qua hypridle → không bao giờ chạy 2 hyprlock
+hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = 1 }), { description = "Phóng to cửa sổ" })
+hl.bind("SUPER + L", hl.dsp.exec_cmd("loginctl lock-session"), { description = "Khóa màn hình" }) -- qua hypridle → không bao giờ chạy 2 hyprlock
 -- 5 thẻ 180px giữa màn hình: lề trái/phải = (1920 - 5*180 - 4*16) / 2
-hl.bind("SUPER + Escape", hl.dsp.exec_cmd("~/.config/hypr/scripts/power-menu.sh"))
-hl.bind("SUPER + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh wallpaper"))
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("~/.config/hypr/scripts/dashboard.sh")) -- bảng điều khiển trung tâm
-hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh overview")) -- tổng quan workspace
-hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(menu)) -- "Space + F" cũ bị Hyprland hiểu thành phím F trơn
+hl.bind("SUPER + Escape", hl.dsp.exec_cmd("~/.config/hypr/scripts/power-menu.sh"), { description = "Menu nguồn" })
+hl.bind("SUPER + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh wallpaper"), { description = "Chọn hình nền" })
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("~/.config/hypr/scripts/dashboard.sh"), { description = "Bảng điều khiển" }) -- bảng điều khiển trung tâm
+hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh overview"), { description = "Tổng quan workspace" }) -- tổng quan workspace
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(menu), { description = "Mở app, tính nhanh, chạy lệnh" }) -- "Space + F" cũ bị Hyprland hiểu thành phím F trơn
 
 -- Screenshots (hyprshot: lưu vào ~/Pictures/Screenshots + copy clipboard + gửi thông báo)
 local screenshot = "hyprshot -o ~/Pictures/Screenshots -t 5000 -m "
-hl.bind("Print", hl.dsp.exec_cmd(screenshot .. "region"))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd(screenshot .. "window"))
-hl.bind("CTRL + Print", hl.dsp.exec_cmd(screenshot .. "output -m active"))
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd(screenshot .. "region")) -- cho bàn phím không có Print
+hl.bind("Print", hl.dsp.exec_cmd(screenshot .. "region"), { description = "Chụp một vùng" })
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(screenshot .. "window"), { description = "Chụp một cửa sổ" })
+hl.bind("CTRL + Print", hl.dsp.exec_cmd(screenshot .. "output -m active"), { description = "Chụp cả màn hình" })
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd(screenshot .. "region"), { description = "Chụp một vùng" }) -- cho bàn phím không có Print
+
+-- Quay màn hình (bấm lần nữa để dừng), quét chữ, bảng phím tắt
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/record.sh"), { description = "Quay màn hình / dừng quay" })
+hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("~/.config/hypr/scripts/ocr.sh"), { description = "Quét chữ trên màn hình (OCR)" })
+hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh keys"), { description = "Bảng phím tắt" })
 
 -- Thông báo (quickshell/hub/Notifications.qml)
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh notifications")) -- bảng lịch sử
-hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc -c hub call notifications dismissAll"))
-hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd("qs ipc -c hub call notifications dnd")) -- bật/tắt chế độ không làm phiền
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh notifications"), { description = "Lịch sử thông báo" }) -- bảng lịch sử
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc -c hub call notifications dismissAll"), { description = "Đóng hết popup thông báo" })
+hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd("qs ipc -c hub call notifications dnd"), { description = "Bật / tắt không làm phiền" }) -- bật/tắt chế độ không làm phiền
 
 -- Tiện ích: lịch sử clipboard, hút màu
-hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh clipboard"))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh clipboard"), { description = "Lịch sử clipboard" })
 -- Dự án trong ~/Code: SUPER+O mở terminal + zellij, SUPER+SHIFT+O mở bằng IDE
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh projects"))
-hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh ide"))
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("~/.config/hypr/scripts/colorpick.sh"))
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh projects"), { description = "Mở dự án trong terminal" })
+hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh ide"), { description = "Mở dự án bằng IDE" })
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("~/.config/hypr/scripts/colorpick.sh"), { description = "Hút màu trên màn hình" })
 
 -- Bảng màu: SUPER+T chọn từ menu, SUPER+SHIFT+T đổi qua lại bộ màu cố định ↔ theo wallpaper
-hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("~/.config/hypr/scripts/scripts-panel.sh")) -- bảng script
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh themes"))
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme-mode toggle"))
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("~/.config/hypr/scripts/scripts-panel.sh"), { description = "Bảng script và lịch chạy" }) -- bảng script
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/hub.sh themes"), { description = "Chọn bảng màu" })
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme-mode toggle"), { description = "Bảng màu theo hình nền / cố định" })
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
