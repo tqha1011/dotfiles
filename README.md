@@ -18,7 +18,7 @@ A notch-style bar and floating glass cards, with a launcher, workspace overview,
 
 | Keys | Action |
 | --- | --- |
-| `SUPER+Space` / `SUPER+R` | Launcher: apps, calculator, `>` commands |
+| `SUPER+Space` / `SUPER+R` | Launcher dock: apps, calculator, `>` commands |
 | `SUPER+Tab` | Workspace overview |
 | `SUPER+W` | Wallpaper picker |
 | `SUPER+D` | Dashboard (also the bar clock) |

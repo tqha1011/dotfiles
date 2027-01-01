@@ -1,5 +1,6 @@
-// Trình mở app kiểu Spotlight: tìm app, nhảy tới app đang mở, tính nhanh, chạy lệnh.
-// Cùng khung này còn là lịch sử clipboard, menu bảng màu, chọn dự án và bảng phím tắt.
+// Trình mở app: tìm app, nhảy tới app đang mở, tính nhanh, chạy lệnh. Vẽ thành dock (Dock.qml).
+// Lịch sử clipboard, menu bảng màu, chọn dự án và bảng phím tắt dùng thẻ danh sách trong file này.
+// Cả hai chung ô nhập và chung con trỏ list.currentIndex.
 //   đóng/mở:   ~/.config/hypr/scripts/hub.sh <launcher|clipboard|themes|projects|ide|keys>
 //              (SUPER+Space, SUPER+SHIFT+V, SUPER+T, SUPER+O, SUPER+SHIFT+O, SUPER+/)
 import QtQuick
@@ -23,7 +24,7 @@ Scope {
     property string pending: "" // lệnh focus chạy sau khi lớp phủ đã đóng
 
     readonly property var modes: ({
-            launcher: { glyph: 0xF0349, hint: "Tìm app, gõ phép tính, hoặc > lệnh", empty: "Không thấy app nào. Gõ > ở đầu để chạy lệnh.", keys: "↑ ↓ chọn     Enter mở     Esc đóng" },
+            launcher: { glyph: 0xF0349, hint: "", empty: "Không thấy app nào. Gõ > ở đầu để chạy lệnh.", keys: "" },
             clipboard: { glyph: 0xF014C, hint: "Tìm trong clipboard", empty: "Không có mục nào.", keys: "Enter chép     Alt+Delete xóa mục     Alt+Shift+Delete xóa hết" },
             themes: { glyph: 0xF03D8, hint: "Chọn bảng màu", empty: "Không có bộ màu nào khớp.", keys: "↑ ↓ xem thử     Enter áp dụng     Esc đóng" },
             projects: { glyph: 0xF024B, hint: "Mở dự án trong terminal + zellij", empty: "Không thấy dự án nào trong ~/Code.", keys: "Enter terminal     Shift+Enter IDE     Esc đóng" },
@@ -59,24 +60,30 @@ Scope {
 
     readonly property var rows: mode === "clipboard" ? clip.rows(words) : mode === "themes" ? themes.rows(words) : mode === "projects" || mode === "ide" ? projects.rows(words) : mode === "keys" ? shortcuts.rows(words) : appRows()
 
+    onRowsChanged: if (mode === "launcher")
+        Qt.callLater(place)
+
+    readonly property int home: mode === "launcher" ? Math.max(0, Math.floor((rows.length - 1) / 2)) : 0
+
     function appRows() {
         const q = query.trim();
         if (q.startsWith(">")) {
             const line = q.slice(1).trim();
-            return line === "" ? [] : [{ kind: "command", title: line, note: "chạy trong terminal", glyph: 0xF018D, value: line }];
+            return line === "" ? [] : [{ kind: "command", key: "command", title: line, note: "chạy trong terminal", glyph: 0xF018D, value: line }];
         }
         const found = [];
         const result = calculate(q);
         if (result !== "")
-            found.push({ kind: "calc", title: "= " + result, note: "Enter để chép", glyph: 0xF00EC, value: result });
+            found.push({ kind: "calc", key: "calc", title: "= " + result, note: "Enter để chép", glyph: 0xF00EC, value: result });
         const needle = q.toLowerCase();
         const apps = DesktopEntries.applications.values.filter(e => !e.noDisplay).map(e => ({ entry: e, score: score(e, needle) })).filter(a => a.score > 0);
         apps.sort((a, b) => b.score - a.score || a.entry.name.localeCompare(b.entry.name));
-        for (const a of apps.slice(0, 30)) {
+        for (const a of apps.slice(0, 11 - found.length)) {
             const client = running[a.entry.id] ?? null;
-            found.push({ kind: "app", title: a.entry.name, note: client ? "đang mở ở space " + client.workspace.id : a.entry.genericName, entry: a.entry, client: client });
+            found.push({ kind: "app", key: a.entry.id, title: a.entry.name, note: client ? "đang mở ở space " + client.workspace.id + ", Shift+Enter mở thêm" : a.entry.genericName, entry: a.entry, client: client });
         }
-        return found;
+        // Hợp nhất nằm giữa dock, kém dần ra hai bên; con trỏ bắt đầu ở root.home
+        return found.reduce((line, row, i) => i % 2 ? [...line, row] : [row, ...line], []);
     }
 
     function score(entry, needle) {
@@ -143,7 +150,7 @@ Scope {
         window.screen = Quickshell.screens.find(s => s.name === focused) ?? Quickshell.screens[0];
         pending = "";
         input.text = "";
-        list.currentIndex = 0;
+        list.currentIndex = home;
         if (name === "launcher")
             reader.running = true;
         opened = true;
@@ -153,7 +160,9 @@ Scope {
 
     // Đặt con trỏ sau khi danh sách đổi: menu màu trỏ vào bộ đang dùng, xóa mục thì đứng yên chỗ cũ
     function place() {
-        if (mode === "themes")
+        if (mode === "launcher")
+            list.currentIndex = home; // ListView về 0 mỗi lần danh sách nạp lại
+        else if (mode === "themes")
             list.currentIndex = Math.max(0, rows.findIndex(r => r.key === themes.current));
         else if (keepIndex >= 0)
             list.currentIndex = Math.min(keepIndex, rows.length - 1);
@@ -358,7 +367,7 @@ Scope {
     PanelWindow {
         id: window
 
-        visible: root.opened || card.opacity > 0
+        visible: root.opened || card.opacity > 0 || dock.opacity > 0
         color: "transparent"
         anchors {
             top: true
@@ -375,12 +384,27 @@ Scope {
         // Tối nhẹ cho thẻ nổi lên; alpha dưới ignore_alpha nên phần còn lại của màn hình không bị blur
         Rectangle {
             anchors.fill: parent
-            color: Qt.alpha("black", 0.22 * card.opacity)
+            color: Qt.alpha("black", Math.max(0.22 * card.opacity, 0.1 * dock.opacity))
         }
 
         MouseArea {
             anchors.fill: parent
             onClicked: root.hide()
+        }
+
+        Dock {
+            id: dock
+
+            anchors.fill: parent
+            theme: root
+            opened: root.opened && root.mode === "launcher"
+            rows: root.mode === "launcher" ? root.rows : []
+            current: Math.max(0, list.currentIndex)
+            searching: input.text !== "" || input.preeditText !== ""
+            message: root.query.startsWith(">") ? "Gõ lệnh rồi Enter" : root.modes.launcher.empty
+            onPointed: index => list.currentIndex = index
+            onStepped: by => by > 0 ? list.incrementCurrentIndex() : list.decrementCurrentIndex()
+            onPicked: (index, fresh) => root.activate(root.rows[index], fresh)
         }
 
         Item {
@@ -397,7 +421,7 @@ Scope {
             scale: 0.85
 
             Behavior on height {
-                enabled: root.opened
+                enabled: card.state === "open"
                 NumberAnimation {
                     duration: 180
                     easing.type: Easing.OutCubic
@@ -406,7 +430,7 @@ Scope {
 
             states: State {
                 name: "open"
-                when: root.opened
+                when: root.opened && root.mode !== "launcher"
                 PropertyChanges {
                     card.opacity: 1
                     card.scale: 1
@@ -462,7 +486,7 @@ Scope {
                 x: 24
                 height: 68
                 verticalAlignment: Text.AlignVCenter
-                text: String.fromCodePoint(root.mode === "launcher" && root.query.startsWith(">") ? 0xF018D : root.modes[root.mode].glyph)
+                text: String.fromCodePoint(root.modes[root.mode].glyph)
                 color: root.accent
                 font.family: "JetBrainsMono Nerd Font Propo"
                 font.pixelSize: 24
@@ -471,21 +495,22 @@ Scope {
             TextInput {
                 id: input
 
-                x: 64
-                width: parent.width - 88
-                height: 68
+                parent: root.mode === "launcher" ? dock.searchBox : card
+                x: root.mode === "launcher" ? 46 * dock.u : 64
+                width: parent.width - x - 24
+                height: root.mode === "launcher" ? parent.height : 68
                 verticalAlignment: TextInput.AlignVCenter
                 color: root.fg
                 selectionColor: root.accent
                 selectedTextColor: root.bg
                 font.family: root.mono
-                font.pixelSize: 20
+                font.pixelSize: root.mode === "launcher" ? Math.round(26 * dock.u) : 20
                 clip: true
                 onTextChanged: {
                     root.query = text;
                     root.keepIndex = -1;
                     root.wipeArmed = false;
-                    list.currentIndex = 0;
+                    list.currentIndex = root.home;
                     Qt.callLater(root.tint);
                 }
 
@@ -505,6 +530,10 @@ Scope {
                     else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab || (ctrl && (event.key === Qt.Key_N || event.key === Qt.Key_J)))
                         list.incrementCurrentIndex();
                     else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab || (ctrl && (event.key === Qt.Key_P || event.key === Qt.Key_K)))
+                        list.decrementCurrentIndex();
+                    else if (root.mode === "launcher" && !root.query.startsWith(">") && event.key === Qt.Key_Right) // gõ lệnh thì để mũi tên sửa chữ
+                        list.incrementCurrentIndex();
+                    else if (root.mode === "launcher" && !root.query.startsWith(">") && event.key === Qt.Key_Left)
                         list.decrementCurrentIndex();
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                         root.activate(root.rows[list.currentIndex], event.modifiers & Qt.ShiftModifier);
@@ -537,7 +566,7 @@ Scope {
                 visible: root.rows.length === 0
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                text: root.mode === "launcher" && root.query.startsWith(">") ? "Gõ lệnh rồi Enter" : root.modes[root.mode].empty
+                text: root.modes[root.mode].empty
                 color: root.fgDim
                 font.family: root.mono
                 font.pixelSize: 13
@@ -580,18 +609,6 @@ Scope {
                     width: list.width
                     height: 54
 
-                    IconImage {
-                        x: 18
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: row.modelData.kind === "app"
-                        implicitSize: 30
-                        source: {
-                            const icon = row.modelData.entry?.icon ?? "";
-                            if (row.modelData.kind !== "app")
-                                return "";
-                            return icon.startsWith("/") ? "file://" + icon : Quickshell.iconPath(icon, "application-x-executable");
-                        }
-                    }
                     ClippingRectangle {
                         x: 14
                         anchors.verticalCenter: parent.verticalCenter
@@ -644,8 +661,8 @@ Scope {
                     Text {
                         x: 22
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: row.modelData.kind !== "app" && !row.modelData.picture && !row.modelData.color
-                        text: visible ? String.fromCodePoint(row.modelData.glyph) : ""
+                        visible: !row.modelData.picture && !row.modelData.color
+                        text: visible ? String.fromCodePoint(row.modelData.glyph ?? 0x20) : ""
                         color: root.accent
                         font.family: "JetBrainsMono Nerd Font Propo"
                         font.pixelSize: 22
@@ -677,7 +694,7 @@ Scope {
                         text: row.modelData.note ?? ""
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
-                        color: row.modelData.client ? root.accent : root.muted
+                        color: root.muted
                         font.family: root.mono
                         font.pixelSize: 12
                     }
@@ -699,7 +716,7 @@ Scope {
                     bottomMargin: 15
                     horizontalCenter: parent.horizontalCenter
                 }
-                text: root.wipeArmed ? "Bấm Alt+Shift+Delete lần nữa để xóa TOÀN BỘ lịch sử" : root.rows[list.currentIndex]?.client ? "Enter nhảy tới     Shift+Enter mở cửa sổ mới     Esc đóng" : root.modes[root.mode].keys
+                text: root.wipeArmed ? "Bấm Alt+Shift+Delete lần nữa để xóa TOÀN BỘ lịch sử" : root.modes[root.mode].keys
                 color: Qt.alpha(root.fgDim, 0.65)
                 font.family: root.mono
                 font.pixelSize: 11
