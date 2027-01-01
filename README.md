@@ -93,7 +93,7 @@ dotfiles/
 ├── quickshell/
 │   └── .config/quickshell/
 │       ├── dashboard/                    # Clock, music, calendar, volume, brightness, system meters (QML)
-│       ├── scripts-panel/shell.qml       # Scripts card with flag picker (SUPER+X); front end for the `scripts` command
+│       ├── scripts-panel/                # Scripts as cassettes on a tape deck, with flag picker (SUPER+X); front end for the `scripts` command
 │       ├── hub/                          # Resident process: Notifications (SUPER+N), Launcher (SUPER+Space), Overview (SUPER+Tab), WallPicker (SUPER+W), key list (SUPER+/)
 │       ├── power-menu/shell.qml          # Lock / sleep / shut down / reboot / log out (SUPER+Escape)
 │       └── net-panel/                    # Wi-Fi + Bluetooth glass panel (click the waybar icons; QML)

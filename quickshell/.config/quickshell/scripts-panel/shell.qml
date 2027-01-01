@@ -1,9 +1,9 @@
 // Bảng script (SUPER+X): vỏ đồ hoạ cho lệnh `scripts` của repo devops_playground.
+// Mỗi script là một cuộn băng (Cassette.qml), bên dưới là máy chạy băng: việc nó làm, cờ, các phím.
 //   đóng/mở:   ~/.config/hypr/scripts/scripts-panel.sh
 // Mọi dữ liệu và thao tác đều đi qua lệnh đó; việc cần gõ phím (chạy tay, log, sửa)
 // mở trong ghostty nổi. Chạy theo yêu cầu, đóng xong là thoát.
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -20,14 +20,14 @@ ShellRoot {
     property int settling: 0 // số giây còn đọc lại sau khi vừa bấm chạy
     property var chosen: []   // các cờ đang chọn cho dòng hiện tại
     property string chosenFor: ""
-    property point pointer: Qt.point(0, 0) // vị trí chuột lần trước
+    property int index: 0     // cuộn băng đang ở giữa
 
     readonly property string tool: Quickshell.env("HOME") + "/.local/bin/scripts"
     readonly property var rows: {
         const q = query.trim().toLowerCase();
         return q === "" ? items : items.filter(i => (i.name + " " + i.desc).toLowerCase().includes(q));
     }
-    readonly property var current: rows[list.currentIndex] ?? null
+    readonly property var current: rows[index] ?? null
     // mỗi dòng usage: "--cờ  giải thích" (cách nhau từ 2 dấu cách). Chỉ cờ đơn mới bấm chọn được,
     // cờ cần giá trị (--days N) thì gõ bằng Alt+Enter
     readonly property var flags: (current?.usage ?? "").split("\n").filter(l => l !== "").map(l => {
@@ -45,13 +45,17 @@ ShellRoot {
     property var tokens: ({})
     readonly property color bg: tokens.bg ?? "#1a1b26"
     readonly property color bgDark: tokens.bg_dark ?? "#16161e"
+    readonly property color surface: tokens.surface ?? "#292e42"
     readonly property color fg: tokens.fg ?? "#c0caf5"
     readonly property color fgDim: tokens.fg_dim ?? "#a9b1d6"
     readonly property color muted: tokens.muted ?? "#565f89"
     readonly property color accent: tokens.accent ?? "#7aa2f7"
+    readonly property color accent2: tokens.accent2 ?? "#bb9af7"
+    readonly property color orange: tokens.orange ?? "#ff9e64"
     readonly property color green: tokens.green ?? "#9ece6a"
     readonly property color red: tokens.red ?? "#f7768e"
     readonly property color yellow: tokens.yellow ?? "#e0af68"
+    readonly property var tones: [green, accent, yellow, accent2, orange]
     readonly property string mono: "JetBrainsMono Nerd Font"
     readonly property string iconFont: "JetBrainsMono Nerd Font Propo"
 
@@ -63,7 +67,7 @@ ShellRoot {
         message = "";
         chosen = [];
         input.text = "";
-        list.currentIndex = 0;
+        index = 0;
         opened = true;
         refresh();
         input.forceActiveFocus();
@@ -90,6 +94,18 @@ ShellRoot {
             return;
         const next = chosen.includes(flag.name) ? chosen.filter(n => n !== flag.name) : chosen.concat(flag.name);
         chosen = flags.map(f => f.name).filter(n => next.includes(n)); // giữ thứ tự khai báo
+    }
+
+    function step(by) {
+        if (rows.length > 0)
+            index = (index + by + rows.length) % rows.length;
+    }
+
+    // Băng xếp vòng tròn: cách cuộn ở giữa bao nhiêu, âm là bên trái
+    function away(i) {
+        const n = rows.length;
+        const d = ((i - index) % n + n) % n;
+        return d > n / 2 ? d - n : d;
     }
 
     function tint(status) {
@@ -144,7 +160,7 @@ ShellRoot {
                     root.items = JSON.parse(text);
                     root.loaded = true;
                     const at = root.rows.findIndex(i => i.name === keep);
-                    list.currentIndex = Math.max(0, at);
+                    root.index = Math.max(0, at);
                 } catch (e) {
                     root.message = "Cannot read the script list: " + e;
                 }
@@ -214,7 +230,7 @@ ShellRoot {
     PanelWindow {
         id: window
 
-        visible: root.opened || card.opacity > 0
+        visible: root.opened || stage.opacity > 0
         color: "transparent"
         anchors {
             top: true
@@ -228,40 +244,48 @@ ShellRoot {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: root.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+        // Trên ignore_alpha của layer rule nên cả màn hình phía sau mờ đi
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.alpha("black", 0.5 * stage.opacity)
+        }
+
         MouseArea {
             anchors.fill: parent
             onClicked: root.hide()
         }
 
-        Item {
-            id: card
+        WheelHandler {
+            property real turned: 0
 
-            readonly property real listHeight: Math.max(1, Math.min(5, root.rows.length)) * 62
-
-            readonly property real sideWidth: 340
-
-            width: 700
-            height: 68 + 8 + listHeight + 8 + detail.height + 46
-            x: Math.round((parent.width - width - 12 - sideWidth) / 2) // cả thẻ lẫn khung bên nằm giữa
-            y: Math.round(parent.height * 0.16)
-            transformOrigin: Item.Top
-            opacity: 0
-            scale: 0.85
-
-            Behavior on height {
-                enabled: root.opened && root.loaded
-                NumberAnimation {
-                    duration: 180
-                    easing.type: Easing.OutCubic
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: event => {
+                turned += event.angleDelta.y || event.angleDelta.x;
+                if (Math.abs(turned) >= 120) {
+                    root.step(turned > 0 ? -1 : 1);
+                    turned = 0;
                 }
             }
+        }
+
+        Item {
+            id: stage
+
+            // Vẽ theo khung 1880x1060 rồi phóng theo màn hình
+            readonly property real fit: Math.min(parent.width / 1880, parent.height / 1060)
+
+            width: 1880
+            height: 1060
+            anchors.centerIn: parent
+            opacity: 0
+            scale: fit * 0.9
 
             states: State {
                 name: "open"
                 when: root.opened
                 PropertyChanges {
-                    card.opacity: 1
-                    card.scale: 1
+                    stage.opacity: 1
+                    stage.scale: stage.fit
                 }
             }
             transitions: [
@@ -290,63 +314,159 @@ ShellRoot {
                 }
             ]
 
-            // Khung bên: trượt theo dòng đang chọn, nói script làm gì và nhận tham số nào
-            Item {
-                id: side
+            Repeater {
+                // So theo tên: đọc lại danh sách mỗi giây mà bánh băng không giật về đầu
+                model: ScriptModel {
+                    values: root.rows
+                    objectProp: "name"
+                }
 
-                readonly property var item: root.current
-                readonly property var steps: (item?.does || item?.desc || "").split("\n").filter(l => l !== "")
-                readonly property real rowCentre: 76 + list.currentIndex * 62 - list.contentY + 31
+                Cassette {
+                    id: tape
 
-                // Cao tối đa bằng màn hình, dài hơn thì cuộn (lăn chuột, PageUp/PageDown)
-                readonly property real extra: command.visible ? command.height + 12 : 0
-                readonly property real tallest: window.height - 80
+                    required property int index
+                    required property var modelData
+                    readonly property int away: root.away(index)
+                    readonly property int far: Math.abs(away)
 
-                x: card.width + 12
-                y: Math.max(40 - card.y, Math.min(rowCentre - 44, window.height - card.y - height - 40))
-                width: card.sideWidth
-                height: Math.min(sheet.height + 32 + extra, tallest)
-                visible: item !== null
+                    theme: root
+                    item: root.rows[index] ?? modelData // modelData có thể đã cũ
+                    tone: root.tones[Math.max(0, root.items.findIndex(i => i.name === modelData.name)) % root.tones.length]
+                    selected: away === 0
+                    x: (stage.width - width) / 2 + Math.sign(away) * (far === 0 ? 0 : 610 + (far - 1) * 370)
+                    y: 345 - height / 2
+                    z: -far
+                    scale: far === 0 ? 1.1 : far === 1 ? 0.72 : 0.5
+                    opacity: far === 0 ? 1 : far === 1 ? 0.85 : far === 2 ? 0.45 : 0
 
-                Behavior on y {
-                    NumberAnimation {
-                        duration: 260
-                        easing.type: Easing.OutBack
-                        easing.overshoot: 1.2
+                    Behavior on x {
+                        enabled: root.opened && root.loaded
+                        NumberAnimation {
+                            duration: 320
+                            easing.type: Easing.OutBack
+                            easing.overshoot: 0.9
+                        }
+                    }
+                    Behavior on scale {
+                        enabled: root.opened && root.loaded
+                        NumberAnimation {
+                            duration: 260
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 200
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: tape.far < 3
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: tape.selected ? root.run(tape.item) : root.index = tape.index
                     }
                 }
-                Behavior on height {
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 345 - height / 2
+                visible: root.rows.length === 0
+                text: root.message !== "" ? root.message : !root.loaded ? "Loading…" : root.items.length === 0 ? "No scripts yet" : "No script matches"
+                textFormat: Text.PlainText
+                color: root.fg
+                font.family: root.mono
+                font.pixelSize: 24
+            }
+
+            // Ô tìm chỉ hiện khi đang gõ
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 34
+                width: 460
+                height: 56
+                radius: 28
+                color: Qt.alpha(root.bg, 0.93)
+                border.width: 1
+                border.color: Qt.alpha(root.fg, 0.18)
+                opacity: input.text !== "" || input.preeditText !== "" ? 1 : 0
+
+                Behavior on opacity {
                     NumberAnimation {
-                        duration: 180
-                        easing.type: Easing.OutCubic
+                        duration: 140
                     }
                 }
 
-                RectangularShadow {
-                    anchors.fill: parent
-                    offset.y: 8
-                    radius: 22
-                    blur: 22
-                    color: Qt.alpha("black", 0.2)
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 22
-                    color: Qt.alpha(root.bg, 0.82)
-                    border.width: 1
-                    border.color: Qt.alpha(root.fg, 0.14)
-                }
-                // vạch nối sang dòng đang chọn
-                Rectangle {
-                    x: -12
-                    y: Math.max(14, Math.min(side.height - 14, side.rowCentre - side.y)) - 1
-                    width: 12
-                    height: 2
+                Text {
+                    x: 24
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: String.fromCodePoint(0xF0349)
                     color: root.accent
+                    font.family: root.iconFont
+                    font.pixelSize: 22
                 }
-                MouseArea {
-                    anchors.fill: parent // bấm vào khung không đóng
+                TextInput {
+                    id: input
+
+                    x: 62
+                    width: parent.width - 88
+                    height: parent.height
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: root.fg
+                    selectionColor: root.accent
+                    selectedTextColor: root.bg
+                    font.family: root.mono
+                    font.pixelSize: 20
+                    clip: true
+                    focus: true
+                    onTextChanged: {
+                        root.query = text;
+                        root.index = 0;
+                    }
+
+                    Keys.onPressed: event => {
+                        const ctrl = event.modifiers & Qt.ControlModifier;
+                        event.accepted = true;
+                        if (event.key === Qt.Key_Escape)
+                            root.hide();
+                        else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down || event.key === Qt.Key_Tab || (ctrl && (event.key === Qt.Key_N || event.key === Qt.Key_J)))
+                            root.step(1);
+                        else if (event.key === Qt.Key_Left || event.key === Qt.Key_Up || event.key === Qt.Key_Backtab || (ctrl && (event.key === Qt.Key_P || event.key === Qt.Key_K)))
+                            root.step(-1);
+                        else if (ctrl && event.key === Qt.Key_R)
+                            root.refresh();
+                        else if (!root.current || event.isAutoRepeat)
+                            event.accepted = false;
+                        else if ((event.modifiers & Qt.AltModifier) && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
+                            root.pick(root.flags[event.key - Qt.Key_1]);
+                            deck.reveal(event.key - Qt.Key_1);
+                        } else if (event.key === Qt.Key_PageDown)
+                            deck.scroll(160);
+                        else if (event.key === Qt.Key_PageUp)
+                            deck.scroll(-160);
+                        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            if (event.modifiers & Qt.AltModifier)
+                                root.terminal("args", root.current.name);
+                            else
+                                root.run(root.current);
+                        } else if (ctrl && event.key === Qt.Key_T)
+                            root.toggle(root.current);
+                        else if (ctrl && event.key === Qt.Key_L)
+                            root.terminal("log", root.current.name);
+                        else if (ctrl && event.key === Qt.Key_E)
+                            root.terminal("edit", root.current.name);
+                        else
+                            event.accepted = false;
+                    }
                 }
+            }
+
+            // Máy chạy băng
+            Rectangle {
+                id: deck
+
+                readonly property var steps: (root.current?.does || root.current?.desc || "No description yet. Ctrl+E to add a \"# does:\" line.").split("\n").filter(l => l !== "")
 
                 function scroll(by) {
                     scroller.contentY = Math.max(0, Math.min(scroller.contentHeight - scroller.height, scroller.contentY + by));
@@ -364,76 +484,89 @@ ShellRoot {
                         scroll(top + item.height - scroller.contentY - scroller.height);
                 }
 
-                onItemChanged: if (item?.name !== root.chosenFor)
-                    scroller.contentY = 0
+                visible: root.current !== null
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 596
+                width: 1140
+                height: 28 + scroller.height + 20 + display.height + 24
+                radius: 30
+                color: Qt.alpha(root.bg, 0.93)
+                border.width: 1
+                border.color: Qt.alpha(root.fg, 0.16)
 
+                Behavior on height {
+                    enabled: root.opened && root.loaded
+                    NumberAnimation {
+                        duration: 180
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent // bấm vào máy không đóng
+                }
+
+                // Script làm gì và nhận cờ nào; dài quá thì cuộn (PageUp/PageDown)
                 Flickable {
                     id: scroller
 
-                    x: 18
-                    y: 16
-                    width: parent.width - 36
-                    height: side.height - 32 - side.extra
+                    x: 32
+                    y: 28
+                    width: 610
+                    height: Math.max(170, Math.min(sheet.height, 240))
                     contentWidth: width
                     contentHeight: sheet.height
                     boundsBehavior: Flickable.StopAtBounds
                     clip: true
 
+                    Connections {
+                        target: root
+
+                        function onCurrentNameChanged() {
+                            scroller.contentY = 0;
+                        }
+                    }
+
                     Column {
                         id: sheet
 
-                        width: scroller.width
-                        spacing: 10
+                        width: scroller.width - 16
+                        spacing: 9
 
-                        Text {
-                            text: "WHAT IT DOES"
-                            color: root.accent
-                            font.family: root.mono
-                            font.pixelSize: 11
-                            font.bold: true
-                            font.letterSpacing: 1
-                        }
                         Repeater {
-                            model: side.steps
+                            model: deck.steps
 
-                            Row {
+                            Item {
                                 required property string modelData
 
                                 width: sheet.width
-                                spacing: 8
+                                height: line.height
 
                                 Rectangle {
-                                    y: 6
-                                    width: 5
-                                    height: 5
+                                    y: 8
+                                    width: 6
+                                    height: 6
                                     radius: 3
-                                    color: root.muted
+                                    color: root.accent
                                 }
                                 Text {
-                                    width: parent.width - 13
+                                    id: line
+
+                                    x: 20
+                                    width: parent.width - 20
                                     text: parent.modelData
                                     textFormat: Text.PlainText
                                     wrapMode: Text.Wrap
-                                    color: root.fgDim
+                                    color: root.fg
                                     font.family: root.mono
-                                    font.pixelSize: 12
+                                    font.pixelSize: 16
                                 }
                             }
                         }
-
-                        Rectangle {
-                            width: parent.width
-                            height: 1
-                            color: Qt.alpha(root.fg, 0.1)
-                        }
-
-                        Text {
-                            text: root.flags.length ? "FLAGS" : "NO FLAGS"
-                            color: root.flags.length ? root.accent : root.muted
-                            font.family: root.mono
-                            font.pixelSize: 11
-                            font.bold: true
-                            font.letterSpacing: 1
+                        Item {
+                            visible: root.flags.length > 0
+                            width: 1
+                            height: 4
                         }
                         Repeater {
                             id: flagList
@@ -448,61 +581,66 @@ ShellRoot {
                                 readonly property bool on: root.chosen.includes(modelData.name)
 
                                 width: sheet.width
-                                height: parts.height
+                                height: Math.max(chip.height, about.height)
 
-                                Column {
-                                    id: parts
+                                Rectangle {
+                                    id: chip
 
-                                    width: parent.width
-                                    spacing: 4
+                                    width: Math.max(118, flagName.implicitWidth + 28)
+                                    height: 36
+                                    radius: 10
+                                    color: flag.on ? root.accent : Qt.alpha(root.accent, over.containsMouse ? 0.22 : 0)
+                                    border.width: 2
+                                    border.color: flag.on ? root.accent : Qt.alpha(root.fg, flag.modelData.pickable ? 0.28 : 0.12)
 
-                                    Row {
-                                        spacing: 8
-
-                                        Rectangle {
-                                            width: flagName.implicitWidth + 18
-                                            height: 24
-                                            radius: 8
-                                            color: flag.on ? root.accent : Qt.alpha(root.accent, over.containsMouse ? 0.28 : 0.14)
-
-                                            Behavior on color {
-                                                ColorAnimation {
-                                                    duration: 140
-                                                }
-                                            }
-
-                                            Text {
-                                                id: flagName
-
-                                                anchors.centerIn: parent
-                                                text: (flag.on ? "✓ " : "") + flag.modelData.name
-                                                textFormat: Text.PlainText
-                                                color: flag.on ? root.bgDark : root.accent
-                                                font.family: root.mono
-                                                font.features: { "liga": 0, "calt": 0 } // giữ "--" là hai dấu gạch
-                                                font.pixelSize: 12
-                                                font.bold: true
-                                            }
-                                        }
-                                        Text {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            visible: flag.modelData.pickable && flag.index < 9
-                                            text: "Alt+" + (flag.index + 1)
-                                            color: Qt.alpha(root.fgDim, 0.55)
-                                            font.family: root.mono
-                                            font.pixelSize: 10
+                                    Behavior on color {
+                                        ColorAnimation {
+                                            duration: 140
                                         }
                                     }
+
                                     Text {
-                                        width: parent.width
-                                        visible: text !== ""
-                                        text: flag.modelData.text
+                                        id: flagName
+
+                                        anchors.centerIn: parent
+                                        text: flag.modelData.name
                                         textFormat: Text.PlainText
-                                        wrapMode: Text.Wrap
-                                        color: flag.on ? root.fgDim : root.muted
+                                        color: flag.on ? root.bgDark : root.fg
                                         font.family: root.mono
-                                        font.pixelSize: 12
+                                        font.features: { "liga": 0, "calt": 0 } // giữ "--" là hai dấu gạch
+                                        font.pixelSize: 15
+                                        font.bold: flag.on
                                     }
+                                }
+                                Text {
+                                    id: about
+
+                                    anchors {
+                                        left: chip.right
+                                        leftMargin: 14
+                                        right: hint.left
+                                        rightMargin: 10
+                                        verticalCenter: chip.verticalCenter
+                                    }
+                                    text: flag.modelData.text
+                                    textFormat: Text.PlainText
+                                    wrapMode: Text.Wrap
+                                    color: root.fgDim
+                                    font.family: root.mono
+                                    font.pixelSize: 14
+                                }
+                                Text {
+                                    id: hint
+
+                                    anchors {
+                                        right: parent.right
+                                        verticalCenter: chip.verticalCenter
+                                    }
+                                    // cờ cần giá trị thì phải gõ tay
+                                    text: !flag.modelData.pickable ? "Alt Enter" : flag.index < 9 ? "Alt " + (flag.index + 1) : ""
+                                    color: root.muted
+                                    font.family: root.mono
+                                    font.pixelSize: 12
                                 }
                                 MouseArea {
                                     id: over
@@ -517,403 +655,117 @@ ShellRoot {
                         }
                     }
                 }
-
-                // Còn nội dung phía dưới
                 Rectangle {
                     visible: scroller.contentHeight > scroller.height + 1
-                    x: parent.width - 8
+                    x: scroller.x + scroller.width - 6
                     y: scroller.y + scroller.visibleArea.yPosition * scroller.height
-                    width: 3
+                    width: 4
                     height: scroller.visibleArea.heightRatio * scroller.height
                     radius: 2
                     color: Qt.alpha(root.fg, 0.3)
                 }
 
-                // Đúng lệnh sẽ chạy khi bấm Enter, luôn ghim ở đáy
-                Text {
-                    id: command
+                Row {
+                    anchors {
+                        right: parent.right
+                        rightMargin: 28
+                    }
+                    y: 28
+                    spacing: 10
 
-                    x: 18
-                    y: side.height - height - 16
-                    width: parent.width - 36
-                    visible: root.chosen.length > 0
-                    text: "Enter ▸ " + root.currentName + " " + root.chosen.join(" ")
-                    textFormat: Text.PlainText
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 4
-                    elide: Text.ElideRight
-                    color: root.fg
-                    font.family: root.mono
-                    font.features: { "liga": 0, "calt": 0 }
-                    font.pixelSize: 12
-                    font.bold: true
-                }
-            }
-
-            RectangularShadow {
-                anchors.fill: parent
-                offset.y: 8
-                radius: 26
-                blur: 22
-                color: Qt.alpha("black", 0.2) // dưới ignore_alpha của layer rule nên không bị blur
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: 26
-                color: Qt.alpha(root.bg, 0.82)
-                border.width: 1
-                border.color: Qt.alpha(root.fg, 0.14)
-            }
-
-            MouseArea {
-                anchors.fill: parent // bấm vào thẻ không đóng
-            }
-
-            Text {
-                x: 24
-                height: 68
-                verticalAlignment: Text.AlignVCenter
-                text: String.fromCodePoint(0xF018D)
-                color: root.accent
-                font.family: root.iconFont
-                font.pixelSize: 24
-            }
-
-            TextInput {
-                id: input
-
-                x: 64
-                width: parent.width - 88
-                height: 68
-                verticalAlignment: TextInput.AlignVCenter
-                color: root.fg
-                selectionColor: root.accent
-                selectedTextColor: root.bg
-                font.family: root.mono
-                font.pixelSize: 20
-                clip: true
-                focus: true
-                onTextChanged: {
-                    root.query = text;
-                    list.currentIndex = 0;
-                }
-
-                Keys.onPressed: event => {
-                    const ctrl = event.modifiers & Qt.ControlModifier;
-                    event.accepted = true;
-                    if (event.key === Qt.Key_Escape)
-                        root.hide();
-                    else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab || (ctrl && (event.key === Qt.Key_N || event.key === Qt.Key_J)))
-                        list.incrementCurrentIndex();
-                    else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab || (ctrl && (event.key === Qt.Key_P || event.key === Qt.Key_K)))
-                        list.decrementCurrentIndex();
-                    else if (ctrl && event.key === Qt.Key_R)
-                        root.refresh();
-                    else if (!root.current || event.isAutoRepeat)
-                        event.accepted = false;
-                    else if ((event.modifiers & Qt.AltModifier) && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
-                        root.pick(root.flags[event.key - Qt.Key_1]);
-                        side.reveal(event.key - Qt.Key_1);
-                    } else if (event.key === Qt.Key_PageDown)
-                        side.scroll(160);
-                    else if (event.key === Qt.Key_PageUp)
-                        side.scroll(-160);
-                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        if (event.modifiers & Qt.AltModifier)
-                            root.terminal("args", root.current.name);
-                        else
-                            root.run(root.current);
-                    } else if (ctrl && event.key === Qt.Key_T)
-                        root.toggle(root.current);
-                    else if (ctrl && event.key === Qt.Key_L)
-                        root.terminal("log", root.current.name);
-                    else if (ctrl && event.key === Qt.Key_E)
-                        root.terminal("edit", root.current.name);
-                    else
-                        event.accepted = false;
-                }
-
-                Text {
-                    anchors.fill: parent
-                    verticalAlignment: Text.AlignVCenter
-                    visible: input.text === "" && input.preeditText === ""
-                    text: "Search scripts…"
-                    color: root.muted
-                    font: input.font
-                }
-            }
-
-            Rectangle {
-                x: 18
-                y: 68
-                width: parent.width - 36
-                height: 1
-                color: Qt.alpha(root.fg, 0.1)
-            }
-
-            Text {
-                y: 76
-                width: parent.width
-                height: card.listHeight
-                visible: root.rows.length === 0
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                text: !root.loaded ? "Loading…" : root.items.length === 0 ? "No scripts yet" : "Nothing matches"
-                color: root.fgDim
-                font.family: root.mono
-                font.pixelSize: 13
-            }
-
-            ListView {
-                id: list
-
-                x: 12
-                y: 76
-                width: parent.width - 24
-                height: card.listHeight
-                clip: true
-                model: root.rows
-                boundsBehavior: Flickable.StopAtBounds
-                highlightMoveDuration: 140
-                highlightMoveVelocity: -1
-                highlight: Rectangle {
-                    radius: 16
-                    color: Qt.alpha(root.fg, 0.09)
-
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 4
-                        height: 28
-                        radius: 2
-                        color: root.accent
+                    DeckKey {
+                        theme: root
+                        main: true
+                        glyph: 0xF040A
+                        label: "Run"
+                        shortcut: "Enter"
+                        onClicked: root.run(root.current)
+                    }
+                    DeckKey {
+                        theme: root
+                        glyph: 0xF0954
+                        lit: root.current?.on ?? false
+                        faded: (root.current?.schedule ?? "") === ""
+                        label: faded ? "Manual" : lit ? "On" : "Off"
+                        shortcut: "Ctrl T"
+                        onClicked: root.toggle(root.current)
+                    }
+                    DeckKey {
+                        theme: root
+                        glyph: 0xF0219
+                        faded: (root.current?.log ?? "") === ""
+                        label: "Log"
+                        shortcut: "Ctrl L"
+                        onClicked: root.terminal("log", root.current.name)
+                    }
+                    DeckKey {
+                        theme: root
+                        glyph: 0xF03EB
+                        label: "Edit"
+                        shortcut: "Ctrl E"
+                        onClicked: root.terminal("edit", root.current.name)
                     }
                 }
 
-                delegate: Item {
-                    id: row
+                // Màn hình nhỏ của máy: thông báo, đúng lệnh sắp chạy, hoặc thông tin lần chạy; dưới là đuôi log
+                Rectangle {
+                    id: display
 
-                    required property int index
-                    required property var modelData
-                    readonly property bool current: ListView.isCurrentItem
+                    x: 28
+                    y: scroller.y + scroller.height + 20
+                    width: parent.width - 56
+                    height: readout.height + 28
+                    radius: 14
+                    color: root.bgDark
 
-                    width: list.width
-                    height: 62
-
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        // positionChanged: chuột nằm yên không cướp lựa chọn của bàn phím
-                        // Đang kéo chuột sang khung bên (chủ yếu đi ngang sang phải) thì không đổi dòng
-                        onPositionChanged: mouse => {
-                            const at = mapToItem(card, mouse.x, mouse.y);
-                            const dx = at.x - root.pointer.x, dy = at.y - root.pointer.y;
-                            root.pointer = at;
-                            if (root.flags.length === 0 || !(dx > 0 && dx > Math.abs(dy) * 0.6))
-                                list.currentIndex = row.index;
-                        }
-                        onClicked: root.run(row.modelData)
-                    }
-
-                    Rectangle {
-                        x: 18
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 34
-                        height: 34
-                        radius: 11
-                        color: Qt.alpha(root.tint(row.modelData.status), 0.16)
-
-                        Text {
-                            id: statusMark
-
-                            anchors.centerIn: parent
-                            text: root.mark(row.modelData.status)
-                            color: root.tint(row.modelData.status)
-                            font.family: root.mono
-                            font.pixelSize: 16
-                            font.bold: true
-
-                            SequentialAnimation on opacity {
-                                running: row.modelData.status === "running"
-                                loops: Animation.Infinite
-                                alwaysRunToEnd: true
-                                NumberAnimation {
-                                    to: 0.3
-                                    duration: 450
-                                }
-                                NumberAnimation {
-                                    to: 1
-                                    duration: 450
-                                }
-                            }
-                        }
-                    }
                     Column {
-                        x: 66
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: row.width - 66 - 200
-                        spacing: 3
+                        id: readout
+
+                        x: 18
+                        y: 14
+                        width: parent.width - 36
+                        spacing: 8
 
                         Text {
                             width: parent.width
-                            text: row.modelData.name
+                            text: {
+                                const i = root.current;
+                                if (root.message !== "")
+                                    return root.message.split("\n").pop();
+                                if (!i)
+                                    return "";
+                                if (root.chosen.length > 0)
+                                    return "❯ " + i.name + " " + root.chosen.join(" ");
+                                const parts = [i.file];
+                                if (i.status === "ok" || i.status === "failed")
+                                    parts.push(`exit ${i.exit}, took ${i.took}s, ${i.when}`);
+                                if (i.next !== "")
+                                    parts.push("next " + i.next.replace(/:\d\d \S+$/, ""));
+                                return parts.join("    ");
+                            }
                             textFormat: Text.PlainText
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 3
                             elide: Text.ElideRight
-                            color: root.fg
+                            color: root.message !== "" || root.chosen.length > 0 ? root.accent : root.fgDim
                             font.family: root.mono
+                            font.features: { "liga": 0, "calt": 0 }
                             font.pixelSize: 15
-                            font.bold: row.current
+                            font.bold: root.chosen.length > 0
                         }
                         Text {
                             width: parent.width
-                            text: row.modelData.status === "never" ? row.modelData.desc : row.modelData.last + "  ·  " + row.modelData.desc
-                            textFormat: Text.PlainText
+                            visible: text !== ""
+                            text: (root.current?.log ?? "").trim().split("\n").slice(-4).join("\n").replace(/\t+/g, "  ")
+                            textFormat: Text.PlainText // log là dữ liệu bên ngoài
                             elide: Text.ElideRight
-                            color: row.modelData.status === "failed" ? root.red : root.muted
+                            maximumLineCount: 4
+                            color: root.muted
                             font.family: root.mono
-                            font.pixelSize: 12
+                            font.pixelSize: 13
                         }
-                    }
-                    Text {
-                        anchors {
-                            right: parent.right
-                            rightMargin: 76
-                            verticalCenter: parent.verticalCenter
-                        }
-                        text: row.modelData.schedule !== "" ? row.modelData.schedule : "manual"
-                        textFormat: Text.PlainText
-                        color: row.modelData.on ? root.fgDim : root.muted
-                        font.family: root.mono
-                        font.pixelSize: 12
-                    }
-                    // Công tắc lịch; script không có lịch thì là nút chạy
-                    Rectangle {
-                        anchors {
-                            right: parent.right
-                            rightMargin: 18
-                            verticalCenter: parent.verticalCenter
-                        }
-                        visible: row.modelData.schedule !== ""
-                        width: 42
-                        height: 24
-                        radius: 12
-                        color: row.modelData.on ? root.accent : Qt.alpha(root.fg, 0.14)
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: 160
-                            }
-                        }
-
-                        Rectangle {
-                            x: row.modelData.on ? 21 : 3
-                            y: 3
-                            width: 18
-                            height: 18
-                            radius: 9
-                            color: row.modelData.on ? root.bgDark : root.fgDim
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                list.currentIndex = row.index;
-                                root.toggle(row.modelData);
-                            }
-                        }
-                    }
-                    Text {
-                        anchors {
-                            right: parent.right
-                            rightMargin: 30
-                            verticalCenter: parent.verticalCenter
-                        }
-                        visible: row.modelData.schedule === ""
-                        text: String.fromCodePoint(0xF040A)
-                        color: row.current ? root.accent : root.muted
-                        font.family: root.iconFont
-                        font.pixelSize: 20
                     }
                 }
-            }
-
-            Rectangle {
-                id: detail
-
-                x: 18
-                y: 84 + card.listHeight
-                width: parent.width - 36
-                height: visible ? body.height + 24 : 0
-                visible: root.current !== null
-                radius: 16
-                color: Qt.alpha(root.bgDark, 0.7)
-                border.width: 1
-                border.color: Qt.alpha(root.fg, 0.08)
-
-                Column {
-                    id: body
-
-                    x: 14
-                    y: 12
-                    width: parent.width - 28
-                    spacing: 8
-
-                    Text {
-                        width: parent.width
-                        text: {
-                            const i = root.current;
-                            if (!i)
-                                return "";
-                            const parts = [i.file];
-                            if (i.status === "ok" || i.status === "failed")
-                                parts.push(`exit ${i.exit}, took ${i.took}s, ${i.when}`);
-                            if (i.next !== "")
-                                parts.push("next " + i.next);
-                            return parts.join("   ·   ");
-                        }
-                        textFormat: Text.PlainText
-                        wrapMode: Text.Wrap
-                        color: root.fgDim
-                        font.family: root.mono
-                        font.pixelSize: 11
-                    }
-                    Text {
-                        width: parent.width
-                        text: {
-                            const i = root.current;
-                            if (!i)
-                                return "";
-                            if (i.log !== "")
-                                return i.log.replace(/\t+/g, "  ");
-                            return i.on ? "No log yet: waiting for the first scheduled run." : "No log. Scheduled runs are logged.";
-                        }
-                        textFormat: Text.PlainText // log là dữ liệu bên ngoài
-                        wrapMode: Text.NoWrap
-                        elide: Text.ElideRight
-                        maximumLineCount: 8
-                        color: root.muted
-                        font.family: root.mono
-                        font.pixelSize: 11
-                    }
-                }
-            }
-
-            Text {
-                anchors {
-                    bottom: parent.bottom
-                    bottomMargin: 15
-                    horizontalCenter: parent.horizontalCenter
-                }
-                width: parent.width - 36
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-                text: root.message !== "" ? root.message.split("\n").pop() : "Enter run    Alt+Enter args    Ctrl+T on/off    Ctrl+L log    Ctrl+E edit    Esc close"
-                textFormat: Text.PlainText
-                color: root.message !== "" ? root.accent : Qt.alpha(root.fgDim, 0.65)
-                font.family: root.mono
-                font.pixelSize: 11
             }
         }
     }
