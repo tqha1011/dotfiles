@@ -125,6 +125,9 @@ dotfiles/
 │   ├── install.sh                        # sudo ./sddm/install.sh
 │   └── tokyonight/                       # Qt6 QML theme matching hyprlock (install.sh also copies the current wallpaper)
 │
+├── nvidia/                               # NOT a stow package — NVIDIA clock floor when the Asus monitor is plugged in
+│   └── install.sh                        # sudo ./nvidia/install.sh
+│
 ├── plymouth/                             # NOT a stow package — boot splash, sudo ./plymouth/install.sh
 │   ├── install.sh / uninstall.sh
 │   └── tokyonight/                       # Script theme: 5 dots, active one stretches (like waybar)

@@ -29,13 +29,52 @@ hl.monitor({
     scale    = "auto",
 })
 
--- Rule riêng, ghi đè cho đúng màn hình laptop
+-- Cổng HDMI nối vào card NVIDIA. Nếu lúc đăng nhập đang cắm màn Asus thì cho NVIDIA vẽ chính,
+-- khỏi phải copy từng khung hình từ Intel sang (đo được chỉ ~34 FPS). Chỉ có tác dụng lúc Hyprland
+-- khởi động: cắm/rút sau đó phải đăng xuất mới đổi card.
+-- Tên by-path có dấu ':' nên không đưa thẳng vào AQ_DRM_DEVICES được, phải đổi ra cardN.
+local function firstLine(cmd)
+    local p = io.popen(cmd)
+    local line = p:read("*l")
+    p:close()
+    return line
+end
+
+local nvidia = firstLine("readlink -e /dev/dri/by-path/pci-0000:01:00.0-card")
+local intel = firstLine("readlink -e /dev/dri/by-path/pci-0000:00:02.0-card")
+if nvidia and intel and firstLine("grep -la VG27AQME5F /sys/class/drm/card*-*/edid") then
+    hl.env("AQ_DRM_DEVICES", nvidia .. ":" .. intel)
+end
+
+-- Màn Asus ngoài: khớp theo tên màn (không theo cổng), chạy 1440p 144Hz
 hl.monitor({
-    output = "eDP-1",
-    mode = "1920x1080@144",
-    position = "0x0",
+    output = "desc:ASUSTek COMPUTER INC VG27AQME5F",
+    mode = "2560x1440@144",
+    position = "1920x0",
     scale = 1.0,
 })
+
+-- Cắm màn Asus thì tắt màn laptop, rút ra thì bật lại. Màn khác (máy chiếu...) không tắt.
+-- `gone` là màn vừa bị rút: lúc đó nó có thể vẫn còn trong danh sách.
+local function syncLaptopScreen(gone)
+    local docked = false
+    for _, m in ipairs(hl.get_monitors()) do
+        if m.description:find("VG27AQME5F", 1, true) and not (gone and m.name == gone.name) then
+            docked = true
+        end
+    end
+    hl.monitor({
+        output = "eDP-1",
+        mode = "1920x1080@144",
+        position = "0x0",
+        scale = 1.0,
+        disabled = docked,
+    })
+end
+
+syncLaptopScreen()
+hl.on("monitor.added", function() syncLaptopScreen() end)
+hl.on("monitor.removed", syncLaptopScreen)
 
 
 ---------------------

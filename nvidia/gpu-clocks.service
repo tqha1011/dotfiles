@@ -1,0 +1,12 @@
+[Unit]
+Description=Giữ sàn xung NVIDIA khi cắm màn Asus
+# chạy lúc boot và chạy lại sau khi máy ngủ dậy
+After=display-manager.service suspend.target
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 5
+ExecStart=/usr/local/bin/gpu-clocks
+
+[Install]
+WantedBy=graphical.target suspend.target
